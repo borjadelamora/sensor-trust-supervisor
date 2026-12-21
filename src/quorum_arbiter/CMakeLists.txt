@@ -13,6 +13,7 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
+find_package(quorum_common REQUIRED)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -36,6 +37,10 @@ if(BUILD_TESTING)
 
   ament_add_gtest(test_inertial_clock test/test_inertial_clock.cpp)
   target_include_directories(test_inertial_clock PRIVATE include)
+
+  ament_add_gtest(test_arbiter test/test_arbiter.cpp)
+  target_include_directories(test_arbiter PRIVATE include)
+  target_link_libraries(test_arbiter quorum_common::quorum_common)
 endif()
 
 ament_package()

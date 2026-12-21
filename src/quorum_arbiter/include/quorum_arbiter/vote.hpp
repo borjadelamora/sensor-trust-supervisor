@@ -18,6 +18,9 @@ enum class SensorId : std::size_t { kGnss, kFlow, kCamera };
 /// Number of sensors
 constexpr std::size_t kSensorCount{3};
 
+constexpr std::array<SensorId, kSensorCount> kSensors{SensorId::kGnss, SensorId::kFlow,
+                                                      SensorId::kCamera};
+
 static_assert(std::to_underlying(SensorId::kCamera) + 1 == kSensorCount);
 
 /// Type of verdict for the vote
