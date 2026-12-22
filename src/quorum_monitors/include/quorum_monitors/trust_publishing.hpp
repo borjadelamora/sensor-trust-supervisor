@@ -3,23 +3,11 @@
 
 #include <cstdint>
 
-#include "builtin_interfaces/msg/time.hpp"
 #include "quorum_msgs/msg/trust_report.hpp"
-#include "rclcpp/rclcpp.hpp"
 
 #include "quorum_monitors/debounce.hpp"
 
 namespace quorum_monitors {
-
-constexpr int kQueueDepth = 10;
-
-constexpr int kLogThrottleMs = 1000;
-
-/// px4 counts microseconds and rclcpp::Time nanoseconds
-[[nodiscard]] inline builtin_interfaces::msg::Time stamp_from_micros(uint64_t micros)
-{
-  return rclcpp::Time{static_cast<int64_t>(micros) * 1000};
-}
 
 [[nodiscard]] constexpr uint8_t level_constant(TrustLevel level)
 {

@@ -13,6 +13,9 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(builtin_interfaces REQUIRED)
+find_package(px4_msgs REQUIRED)
 find_package(eigen3_cmake_module REQUIRED)
 find_package(Eigen3 REQUIRED)
 
@@ -22,6 +25,7 @@ target_include_directories(${PROJECT_NAME} INTERFACE
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 target_link_libraries(${PROJECT_NAME} INTERFACE Eigen3::Eigen)
+ament_target_dependencies(${PROJECT_NAME} INTERFACE rclcpp builtin_interfaces px4_msgs)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -39,12 +43,15 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_velocity_reference test/test_velocity_reference.cpp)
   target_link_libraries(test_velocity_reference ${PROJECT_NAME})
+
+  ament_add_gtest(test_px4_conversions test/test_px4_conversions.cpp)
+  target_link_libraries(test_px4_conversions ${PROJECT_NAME})
 endif()
 
 install(DIRECTORY include/ DESTINATION include)
 install(TARGETS ${PROJECT_NAME} EXPORT export_${PROJECT_NAME})
 
 ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
-ament_export_dependencies(eigen3_cmake_module Eigen3)
+ament_export_dependencies(eigen3_cmake_module Eigen3 rclcpp builtin_interfaces px4_msgs)
 
 ament_package()

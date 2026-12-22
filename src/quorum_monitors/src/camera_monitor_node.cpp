@@ -11,11 +11,16 @@
 #include "sensor_msgs/msg/image.hpp"
 #include "std_msgs/msg/float64.hpp"
 
+#include "quorum_common/node_defaults.hpp"
+
 #include "quorum_monitors/camera_monitor.hpp"
 #include "quorum_monitors/sensor_monitor.hpp"
 #include "quorum_monitors/trust_publishing.hpp"
 
 namespace quorum_monitors {
+
+using quorum_common::kLogThrottleMs;
+using quorum_common::kQueueDepth;
 
 // Midway between cruise at 77.8 and the ground at 133.2, over four benign flights
 constexpr double kCentreLevel = 105.0;

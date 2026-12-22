@@ -11,6 +11,8 @@
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/float64.hpp"
 
+#include "quorum_common/node_defaults.hpp"
+#include "quorum_common/px4_conversions.hpp"
 #include "quorum_common/px4_time.hpp"
 
 #include "quorum_monitors/flow_monitor.hpp"
@@ -19,14 +21,15 @@
 
 namespace quorum_monitors {
 
-using quorum_common::AccelerationFrd;
-using quorum_common::Attitude;
-using quorum_common::AttitudeSample;
-using quorum_common::ImuSample;
+using quorum_common::attitude_from_msg;
+using quorum_common::imu_from_msg;
+using quorum_common::kLogThrottleMs;
+using quorum_common::kQueueDepth;
 using quorum_common::kUnsetStampUs;
 using quorum_common::ReferenceError;
 using quorum_common::ReferenceLimits;
 using quorum_common::seconds_from_micros;
+using quorum_common::stamp_from_micros;
 using quorum_common::VelocityNe;
 using quorum_common::VelocityNed;
 
@@ -90,14 +93,7 @@ private:
       return;
     }
 
-    const Attitude attitude{.w = static_cast<double>(msg.q[0]),
-                            .x = static_cast<double>(msg.q[1]),
-                            .y = static_cast<double>(msg.q[2]),
-                            .z = static_cast<double>(msg.q[3])};
-
-    monitor_.on_attitude(
-        AttitudeSample{.attitude = attitude, .time_s = seconds_from_micros(msg.timestamp)},
-        msg.quat_reset_counter);
+    monitor_.on_attitude(attitude_from_msg(msg), msg.quat_reset_counter);
   }
 
   void on_imu(const px4_msgs::msg::SensorCombined& msg)
@@ -106,15 +102,7 @@ private:
       return;
     }
 
-    const double time_s = seconds_from_micros(msg.timestamp);
-
-    const AccelerationFrd acceleration{
-        .forward_mps2 = static_cast<double>(msg.accelerometer_m_s2[0]),
-        .right_mps2 = static_cast<double>(msg.accelerometer_m_s2[1]),
-        .down_mps2 = static_cast<double>(msg.accelerometer_m_s2[2])};
-
-    const std::expected<VelocityNed, ReferenceError> result =
-        monitor_.on_imu(ImuSample{.acceleration = acceleration, .time_s = time_s});
+    const std::expected<VelocityNed, ReferenceError> result = monitor_.on_imu(imu_from_msg(msg));
 
     // Before the first flow sample there is nothing to anchor on, which is not worth reporting
     if (result.has_value() || result.error() == ReferenceError::kNoAnchor ||

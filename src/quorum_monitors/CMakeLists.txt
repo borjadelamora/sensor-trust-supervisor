@@ -67,6 +67,7 @@ ament_target_dependencies(flow_monitor_node rclcpp builtin_interfaces px4_msgs s
 
 add_executable(camera_monitor_node src/camera_monitor_node.cpp)
 target_include_directories(camera_monitor_node PRIVATE include)
+target_link_libraries(camera_monitor_node quorum_common::quorum_common)
 ament_target_dependencies(camera_monitor_node rclcpp builtin_interfaces sensor_msgs std_msgs
   quorum_msgs)
 
