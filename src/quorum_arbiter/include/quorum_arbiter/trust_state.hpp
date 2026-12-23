@@ -3,11 +3,28 @@
 
 #include <cassert>
 #include <optional>
+#include <string_view>
 
 namespace quorum_arbiter {
 
 /// How far the arbiter trusts one sensor
 enum class TrustLevel { kTrusted, kSuspect, kBanned };
+
+[[nodiscard]] constexpr std::string_view to_string(TrustLevel level)
+{
+  switch (level) {
+    case TrustLevel::kTrusted:
+      return "Trusted";
+
+    case TrustLevel::kSuspect:
+      return "Suspect";
+
+    case TrustLevel::kBanned:
+      return "Banned";
+  }
+
+  return "Unknown Trust Level";
+}
 
 /// What one cycle tells the arbiter about a sensor
 enum class Evidence { kAccused, kCleared, kSilent };

@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <limits>
 #include <optional>
+#include <string_view>
 #include <utility>
 
 namespace quorum_arbiter {
@@ -22,6 +23,22 @@ constexpr std::array<SensorId, kSensorCount> kSensors{SensorId::kGnss, SensorId:
                                                       SensorId::kCamera};
 
 static_assert(std::to_underlying(SensorId::kCamera) + 1 == kSensorCount);
+
+[[nodiscard]] constexpr std::string_view to_string(SensorId sensor_id)
+{
+  switch (sensor_id) {
+    case SensorId::kGnss:
+      return "Gnss";
+
+    case SensorId::kFlow:
+      return "Flow";
+
+    case SensorId::kCamera:
+      return "Camera";
+  }
+
+  return "Unknown Sensor";
+}
 
 /// Type of verdict for the vote
 enum class Outcome { kAgreement, kUnattributed, kAccused };

@@ -13,6 +13,10 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(builtin_interfaces REQUIRED)
+find_package(px4_msgs REQUIRED)
+find_package(quorum_msgs REQUIRED)
 find_package(quorum_common REQUIRED)
 
 if(BUILD_TESTING)
@@ -42,5 +46,13 @@ if(BUILD_TESTING)
   target_include_directories(test_arbiter PRIVATE include)
   target_link_libraries(test_arbiter quorum_common::quorum_common)
 endif()
+
+add_executable(arbiter_node src/arbiter_node.cpp)
+target_include_directories(arbiter_node PRIVATE include)
+target_link_libraries(arbiter_node quorum_common::quorum_common)
+ament_target_dependencies(arbiter_node rclcpp builtin_interfaces px4_msgs quorum_msgs)
+
+install(TARGETS arbiter_node
+  DESTINATION lib/${PROJECT_NAME})
 
 ament_package()
