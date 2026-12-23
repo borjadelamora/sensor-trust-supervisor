@@ -1,8 +1,8 @@
 # Architecture
 
 What the system looks like so far. This is a sketch: the offboard flight node, the attack
-injector and the three monitors exist, while the arbiter above them is still a plan. It grows as
-things get built.
+injector, the three monitors and the arbiter exist, while the behaviour tree above them is still
+a plan. It grows as things get built.
 
 ## Tiers
 
@@ -26,7 +26,10 @@ things get built.
      |              camera_monitor: the frame mean against a band
      |              each publishing a trust report
      v
-  (to come)         arbiter and behaviour tree
+  quorum_arbiter    arbiter_node: one trust level per sensor
+     |
+     v
+  (to come)         behaviour tree
 ```
 
 The layering is the point of the project. PX4's estimator stays exactly as it is, and whatever
@@ -129,8 +132,8 @@ dead-reckoning feeds moved onto the velocity monitors themselves when the camera
 The camera's stamp is Gazebo sim time where the other two are PX4 microseconds, so the arbiter
 judges camera staleness on arrival.
 
-A monitor publishes a level and the residual behind it. The arbiter owns the vote, the third
-state and the hysteresis, so a level is an opinion it can overrule.
+A monitor publishes a level and the residual behind it. It cannot ban a sensor, since only the
+arbiter does that.
 
 Two limits are measured. The residual carries only what changed since its anchor, and the anchor
 is retaken when it ages out, so a settled bias goes invisible
@@ -142,6 +145,30 @@ raise one while its own sensor is clean
 The camera's band is a third. It comes from four benign flights on one seed, 10 168 frames
 spanning 77.79 to 133.21 and the battery is what will show whether other terrain sits inside it
 ([EXP-20260818-001](../experiments/EXP-20260818-001-camera-monitor/FINDINGS.md)).
+
+## The arbiter
+
+The arbiter turns the three reports into one trust level per sensor. It runs on every IMU sample
+and compares GNSS and flow with each other and with a reference it dead reckons from the IMU.
+
+| Pair that disagrees | Limit | Accused |
+|---|---|---|
+| GNSS and the reference | 2.5 m/s | GNSS |
+| flow and the reference | 2.5 m/s | flow |
+| only GNSS and flow | 2.0 m/s | both, since nothing shows which one is wrong |
+
+A sensor is also accused when its own monitor reports it suspect or its data is more than 0.1 s
+old. The camera has no velocity to compare, so it depends on its monitor alone.
+
+After 2 s accused a sensor is Suspect, and after 3 s more it is Banned for the rest of the flight.
+A Suspect sensor is Trusted again after 3 s without an accusation.
+
+| Topic | Rate | Carries |
+|---|---|---|
+| `/quorum/trust_state` | one per IMU sample | `TrustState`: level and evidence per sensor, and the vote behind them |
+
+The anchor, the clock and the attacks this still misses are in
+[ADR-0008](decisions/0008-arbiter-reference-and-clock.md).
 
 ## Frames
 

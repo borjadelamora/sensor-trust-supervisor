@@ -45,8 +45,8 @@ Test directories carry their own `.clang-tidy` switching the magic-number checks
 literal coordinates are rather the point of a test.
 
 `colcon test` does not run clang-tidy, so it is the one check that has to be run by hand. On this
-machine clang-tidy 14 segfaults inside `MatchFinder::matchAST` on the monitor nodes, so those
-files rest on the compiler warnings and the review instead.
+machine clang-tidy 14 segfaults inside `MatchFinder::matchAST` on the monitor and arbiter nodes,
+so those files rest on the compiler warnings and the review instead.
 
 Formatting is settled by `.clang-format` alone. `ament_uncrustify` enforces a different brace
 and spacing style, so it is switched off in the package's tests rather than left failing.

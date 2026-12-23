@@ -16,6 +16,9 @@ the reasons it re-anchored. Runs recorded before 15 August predate it. From 16 A
 monitor reads the flow, so the two logs are `gnss_monitor.log` and `flow_monitor.log`, and the
 flow one also records every trust level it changed to.
 
+`arbiter.log` holds every change of trust the arbiter made. Runs recorded before 23 December
+predate it.
+
 Manifest fields:
 
 | Field | Meaning |
