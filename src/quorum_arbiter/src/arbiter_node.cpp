@@ -44,11 +44,9 @@ using quorum_common::VelocityNed;
 // Above the 1.54 m/s 99th percentile between GPS and flow on two clean flights, provisional
 constexpr double kGnssFlowThresholdMps = 2.0;
 
-// Above the 1.40 m/s benign ceiling EXP-20260815-001 measured, provisional
-constexpr double kGnssRefThresholdMps = 2.0;
-
-// Set equal to the GPS one, provisional until flow has its own benign figure
-constexpr double kFlowRefThresholdMps = 2.0;
+// Above the reference's sustained drift on 26 of 27 clean flights, see EXP-20261223-001
+constexpr double kGnssRefThresholdMps = 2.5;
+constexpr double kFlowRefThresholdMps = 2.5;
 
 // The sustain period of the velocity monitors, provisional
 constexpr double kDebounceS = 2.0;

@@ -48,10 +48,10 @@ constexpr double kMaxIntervalS = 4.0;
 // The detection window: the residual only shows what changed since the anchor
 constexpr double kMaxAgeS = 10.0;
 
-// Above the 1.40 m/s benign ceiling EXP-20260815-001 measured, provisional until the battery
-constexpr double kThresholdMps = 2.0;
+// Above the reference's sustained drift on 26 of 27 clean flights, see EXP-20261223-001
+constexpr double kThresholdMps = 2.5;
 
-// How long the residual has to stay above the threshold, provisional in the same way
+// How long the residual has to stay above the threshold, provisional until the battery
 constexpr double kSustainS = 2.0;
 
 class GnssMonitorNode final : public rclcpp::Node {

@@ -38,10 +38,10 @@ using quorum_common::VelocityNed;
 // The detection window: the residual only shows what changed since the anchor
 constexpr double kMaxAgeS = 10.0;
 
-// The residual a flow reading is suspect above, provisional until the benign battery measures it
-constexpr double kThresholdMps = 1.0;
+// Above the reference's sustained drift on 26 of 27 clean flights, see EXP-20261223-001
+constexpr double kThresholdMps = 2.5;
 
-// How long the residual has to stay above the threshold, provisional until the same battery
+// How long the residual has to stay above the threshold, provisional until the battery
 constexpr double kSustainS = 2.0;
 
 class FlowMonitorNode final : public rclcpp::Node {
