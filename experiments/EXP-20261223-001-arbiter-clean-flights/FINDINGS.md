@@ -19,7 +19,7 @@ The flow monitor's limit of 1.0 m/s was below that drift and it went suspect fir
 
 ## Choosing the limit
 
-I replayed 27 recorded clean flights. The first limits raise a false alarm on 13 of them, 2.5 m/s
+I replayed 27 recorded clean flights. The first limits raise a false alarm on 14 of them, 2.5 m/s
 on one without a ban, and 3.0 m/s on none. At 3.0 m/s one ATK-004 recording is no longer caught,
 so I chose 2.5 m/s.
 
