@@ -1,7 +1,7 @@
 # ADR-0008: The arbiter's reference and its clock
 
 ## Status
-Proposed, 22/12/2026.
+Accepted, 23/12/2026.
 
 ## Context
 When GPS and flow disagree, the arbiter relies on a third velocity to determine which one is wrong. I dead reckon it from the IMU, since v1 does not attack that. It drifts, so it has to be anchored on the same two sensors it is used to check.
