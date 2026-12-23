@@ -170,13 +170,21 @@ private:
 
     const std::optional<Report>& report = reports_[index];
 
-    if (!fresh(report->arrival_time_s)) return Evidence::kSilent;
+    if (!fresh(report->arrival_time_s)) {
+      return Evidence::kSilent;
+    }
 
-    if (sensor_id == SensorId::kGnss && !fresh(gnss_->arrival_time_s)) return Evidence::kSilent;
-    if (sensor_id == SensorId::kFlow && !fresh(flow_->arrival_time_s)) return Evidence::kSilent;
+    if (sensor_id == SensorId::kGnss && !fresh(gnss_->arrival_time_s)) {
+      return Evidence::kSilent;
+    }
 
-    if (report->level == MonitorLevel::kTrusted && !vote_result.accused[index])
+    if (sensor_id == SensorId::kFlow && !fresh(flow_->arrival_time_s)) {
+      return Evidence::kSilent;
+    }
+
+    if (report->level == MonitorLevel::kTrusted && !vote_result.accused[index]) {
       return Evidence::kCleared;
+    }
 
     return Evidence::kAccused;
   }
@@ -190,14 +198,17 @@ private:
     const std::size_t flow_index = std::to_underlying(SensorId::kFlow);
 
     // Only an invalid reference is re-anchored, so a drift shared by GNSS and flow cannot move it
-    if (reference_.velocity(*imu_stamp_s_).has_value()) return;
+    if (reference_.velocity(*imu_stamp_s_).has_value()) {
+      return;
+    }
 
     if (sensor_evidence[gnss_index] != Evidence::kCleared ||
         sensor_evidence[flow_index] != Evidence::kCleared ||
         vote_result.outcome != Outcome::kAgreement ||
         trust_states_[gnss_index].level() != TrustLevel::kTrusted ||
-        trust_states_[flow_index].level() != TrustLevel::kTrusted)
+        trust_states_[flow_index].level() != TrustLevel::kTrusted) {
       return;
+    }
 
     const quorum_common::VelocityNe gnss_velocity = gnss_->velocity;
     const quorum_common::VelocityNe flow_velocity = flow_->velocity;
