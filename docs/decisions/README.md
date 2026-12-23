@@ -18,3 +18,4 @@ This folder is a collection of Architecture Decision Records following the forma
 | [0005](0005-attack-profiles-and-episodes.md) | Attack profiles and episodes | Accepted |
 | [0006](0006-attack-strength-and-the-relayed-range.md) | Attack strength and the relayed range | Accepted |
 | [0007](0007-uncapped-accusations-and-the-all-untrusted-failsafe.md) | Uncapped accusations and the all-untrusted fail-safe | Accepted |
+| [0008](0008-arbiter-reference-and-clock.md) | The arbiter's reference and its clock | Proposed |
