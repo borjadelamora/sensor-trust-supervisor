@@ -1,0 +1,26 @@
+[INFO] [1798029655.505862023] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798029655.506665238] [gnss_monitor]: imu sample rejected: Gap
+[INFO] [1798029658.050803916] [gnss_monitor]: imu sample rejected: Not Advanced
+[INFO] [1798029658.064947985] [gnss_monitor]: gps interval too long to judge
+[INFO] [1798029658.065010272] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798029670.905738655] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798029670.906229672] [gnss_monitor]: imu sample rejected: Not Advanced
+[INFO] [1798029672.422469721] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798029672.426378901] [gnss_monitor]: imu sample rejected: Not Advanced
+[INFO] [1798029674.409587870] [gnss_monitor]: imu sample rejected: Gap
+[INFO] [1798029674.428759283] [gnss_monitor]: gps interval too long to judge
+[INFO] [1798029674.428872044] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798029688.173819071] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798029688.174622251] [gnss_monitor]: imu sample rejected: Not Advanced
+[INFO] [1798029691.472708545] [gnss_monitor]: imu sample rejected: Gap
+[INFO] [1798029691.492630175] [gnss_monitor]: gps interval too long to judge
+[INFO] [1798029691.492693301] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798029703.329721788] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798029703.333532538] [gnss_monitor]: imu sample rejected: Not Advanced
+[INFO] [1798029708.099934092] [gnss_monitor]: imu sample rejected: Gap
+[INFO] [1798029708.131396863] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798029721.677096801] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798029721.680160174] [gnss_monitor]: imu sample rejected: Not Advanced
+[INFO] [1798029724.938684318] [gnss_monitor]: imu sample rejected: Gap
+[INFO] [1798029724.942255611] [gnss_monitor]: gps interval too long to judge
+[INFO] [1798029724.942306837] [gnss_monitor]: gps velocity skipped: No Reference

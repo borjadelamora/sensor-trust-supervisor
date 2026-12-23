@@ -1,0 +1,6 @@
+[INFO] [1798028185.893511956] [arbiter]: imu sample rejected: Gap
+[INFO] [1798028204.962362876] [arbiter]: imu sample rejected: Gap
+[INFO] [1798028221.854881538] [arbiter]: imu sample rejected: Gap
+[INFO] [1798028240.368246834] [arbiter]: imu sample rejected: Gap
+[WARN] [1798028250.412212714] [arbiter]: Flow Suspect
+[WARN] [1798028254.465388652] [arbiter]: Flow Banned

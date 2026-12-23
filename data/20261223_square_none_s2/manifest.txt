@@ -1,0 +1,12 @@
+run: 20261223_square_none_s2
+mission: square
+model: gz_x500_flow
+world: baylands
+seed: 2
+date: 2026-12-23T13:15:36+01:00
+commit: ecea261
+px4_version: v1.17.0
+home_yaw_rad: 0.1622
+camera_gz_topic: /world/baylands/model/x500_flow_0/link/flow_link/sensor/flow_camera/image
+scenario: none
+exit_code: 0
