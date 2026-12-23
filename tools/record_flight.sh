@@ -59,6 +59,7 @@ BRIDGE_PID=""
 GNSS_MONITOR_PID=""
 FLOW_MONITOR_PID=""
 CAMERA_MONITOR_PID=""
+ARBITER_PID=""
 
 kill_stack() {
   pkill -9 -f ninja || true
@@ -69,11 +70,13 @@ kill_stack() {
   kill -9 "$GNSS_MONITOR_PID" 2>/dev/null || true
   kill -9 "$FLOW_MONITOR_PID" 2>/dev/null || true
   kill -9 "$CAMERA_MONITOR_PID" 2>/dev/null || true
+  kill -9 "$ARBITER_PID" 2>/dev/null || true
   pkill -9 -f MicroXRCEAgent || true
   pkill -9 -f relay_node || true
   pkill -9 -f gnss_monitor_node || true
   pkill -9 -f flow_monitor_node || true
   pkill -9 -f camera_monitor_node || true
+  pkill -9 -f arbiter_node || true
   pkill -9 -f parameter_bridge || true
   pkill -9 -f '[g]z sim' || true
   pkill -9 -f 'px4_sitl_default/bin/[p]x4' || true
@@ -272,6 +275,24 @@ if [ "$MODEL" = gz_x500_flow ]; then
       exit 2
     fi
   done
+
+  # It rules on the three reports, so it starts after the monitors that send them
+  echo "Starting the arbiter..."
+
+  ARBITER_LOG=$(mktemp)
+  ros2 run quorum_arbiter arbiter_node >"$ARBITER_LOG" 2>&1 &
+  ARBITER_PID=$!
+
+  WAITED_S=0
+  while ! ros2 node list 2>/dev/null | grep -q '/arbiter'; do
+    sleep 1
+    WAITED_S=$((WAITED_S + 1))
+    if [ "$WAITED_S" -ge 20 ]; then
+      echo "No arbiter after ${WAITED_S}s"
+      cat "$ARBITER_LOG"
+      exit 2
+    fi
+  done
 fi
 
 cd "$REPO"
@@ -302,6 +323,7 @@ if [ "$MODEL" = gz_x500_flow ]; then
     /quorum/trust/flow
     /quorum/camera_residual
     /quorum/trust/camera
+    /quorum/trust_state
     "$CAMERA_TOPIC"
     "$CAMERA_TWIN"
   )
@@ -355,6 +377,7 @@ mv "$GNSS_MONITOR_LOG" "$BAG_DIR/gnss_monitor.log"
 if [ "$MODEL" = gz_x500_flow ]; then
   mv "$FLOW_MONITOR_LOG" "$BAG_DIR/flow_monitor.log"
   mv "$CAMERA_MONITOR_LOG" "$BAG_DIR/camera_monitor.log"
+  mv "$ARBITER_LOG" "$BAG_DIR/arbiter.log"
 fi
 
 echo "Finished $RUN with exit code $EXIT_CODE"
