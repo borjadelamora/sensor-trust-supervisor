@@ -22,25 +22,21 @@
 namespace quorum_monitors {
 
 using quorum_common::attitude_from_msg;
+using quorum_common::flow_from_msg;
 using quorum_common::imu_from_msg;
 using quorum_common::kLogThrottleMs;
+using quorum_common::kMaxAttitudeAgeS;
+using quorum_common::kMaxGapS;
 using quorum_common::kQueueDepth;
-using quorum_common::kUnsetStampUs;
 using quorum_common::ReferenceError;
 using quorum_common::ReferenceLimits;
 using quorum_common::seconds_from_micros;
 using quorum_common::stamp_from_micros;
-using quorum_common::VelocityNe;
+using quorum_common::stamped;
 using quorum_common::VelocityNed;
-
-// Five intervals of the 100 Hz imu
-constexpr double kMaxGapS = 0.05;
 
 // The detection window: the residual only shows what changed since the anchor
 constexpr double kMaxAgeS = 10.0;
-
-// Five intervals of the 50 Hz attitude stream
-constexpr double kMaxAttitudeAgeS = 0.1;
 
 // The residual a flow reading is suspect above, provisional until the benign battery measures it
 constexpr double kThresholdMps = 1.0;
@@ -77,19 +73,9 @@ public:
   }
 
 private:
-  [[nodiscard]] bool stamped(uint64_t stamp_us)
-  {
-    if (stamp_us != kUnsetStampUs) {
-      return true;
-    }
-
-    RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), kLogThrottleMs, "px4 stamp not set");
-    return false;
-  }
-
   void on_attitude(const px4_msgs::msg::VehicleAttitude& msg)
   {
-    if (!stamped(msg.timestamp)) {
+    if (!stamped(*this, msg.timestamp)) {
       return;
     }
 
@@ -98,7 +84,7 @@ private:
 
   void on_imu(const px4_msgs::msg::SensorCombined& msg)
   {
-    if (!stamped(msg.timestamp)) {
+    if (!stamped(*this, msg.timestamp)) {
       return;
     }
 
@@ -117,15 +103,12 @@ private:
 
   void on_flow(const px4_msgs::msg::VehicleOpticalFlowVel& msg)
   {
-    if (!stamped(msg.timestamp)) {
+    if (!stamped(*this, msg.timestamp)) {
       return;
     }
 
-    const VelocityNe velocity{.north_mps = static_cast<double>(msg.vel_ne[0]),
-                              .east_mps = static_cast<double>(msg.vel_ne[1])};
-
     const std::expected<double, ResidualError> residual_mps = monitor_.on_flow(
-        FlowSample{.velocity = velocity, .time_s = seconds_from_micros(msg.timestamp)});
+        FlowSample{.velocity = flow_from_msg(msg), .time_s = seconds_from_micros(msg.timestamp)});
 
     if (!residual_mps) {
       const std::string_view reason = to_string(residual_mps.error());

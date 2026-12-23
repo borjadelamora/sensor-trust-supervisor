@@ -23,14 +23,17 @@
 namespace quorum_monitors {
 
 using quorum_common::attitude_from_msg;
+using quorum_common::gnss_from_msg;
 using quorum_common::imu_from_msg;
 using quorum_common::kLogThrottleMs;
+using quorum_common::kMaxAttitudeAgeS;
+using quorum_common::kMaxGapS;
 using quorum_common::kQueueDepth;
-using quorum_common::kUnsetStampUs;
 using quorum_common::ReferenceError;
 using quorum_common::ReferenceLimits;
 using quorum_common::seconds_from_micros;
 using quorum_common::stamp_from_micros;
+using quorum_common::stamped;
 using quorum_common::VelocityNed;
 
 // MPC_XY_VEL_MAX, the airframe's own horizontal ceiling
@@ -42,14 +45,8 @@ constexpr double kMinIntervalS = 1.0;
 // Spans a px4 catch-up burst while a 50 m step still reads above the limit
 constexpr double kMaxIntervalS = 4.0;
 
-// Five intervals of the 100 Hz imu
-constexpr double kMaxGapS = 0.05;
-
 // The detection window: the residual only shows what changed since the anchor
 constexpr double kMaxAgeS = 10.0;
-
-// Five intervals of the 50 Hz attitude stream
-constexpr double kMaxAttitudeAgeS = 0.1;
 
 // Above the 1.40 m/s benign ceiling EXP-20260815-001 measured, provisional until the battery
 constexpr double kThresholdMps = 2.0;
@@ -75,7 +72,7 @@ public:
     trust_publisher_ =
         this->create_publisher<quorum_msgs::msg::TrustReport>("/quorum/trust/gnss", kQueueDepth);
 
-    gps_subscription_ = this->create_subscription<px4_msgs::msg::SensorGps>(
+    gnss_subscription_ = this->create_subscription<px4_msgs::msg::SensorGps>(
         "/quorum/vehicle_gps_position", rclcpp::SensorDataQoS(),
         [this](const px4_msgs::msg::SensorGps& msg) { on_fix(msg); });
 
@@ -89,19 +86,9 @@ public:
   }
 
 private:
-  [[nodiscard]] bool stamped(uint64_t stamp_us)
-  {
-    if (stamp_us != kUnsetStampUs) {
-      return true;
-    }
-
-    RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), kLogThrottleMs, "px4 stamp not set");
-    return false;
-  }
-
   void on_attitude(const px4_msgs::msg::VehicleAttitude& msg)
   {
-    if (!stamped(msg.timestamp)) {
+    if (!stamped(*this, msg.timestamp)) {
       return;
     }
 
@@ -110,7 +97,7 @@ private:
 
   void on_imu(const px4_msgs::msg::SensorCombined& msg)
   {
-    if (!stamped(msg.timestamp)) {
+    if (!stamped(*this, msg.timestamp)) {
       return;
     }
 
@@ -129,7 +116,7 @@ private:
 
   void on_fix(const px4_msgs::msg::SensorGps& msg)
   {
-    if (!stamped(msg.timestamp)) {
+    if (!stamped(*this, msg.timestamp)) {
       return;
     }
 
@@ -149,12 +136,8 @@ private:
       return;
     }
 
-    const VelocityNed gps_velocity{.north_mps = static_cast<double>(msg.vel_n_m_s),
-                                   .east_mps = static_cast<double>(msg.vel_e_m_s),
-                                   .down_mps = static_cast<double>(msg.vel_d_m_s)};
-
     const std::expected<VelocityNed, ResidualError> residual =
-        monitor_.check_velocity(gps_velocity, time_s);
+        monitor_.check_velocity(gnss_from_msg(msg), time_s);
 
     if (!residual) {
       const std::string_view reason = to_string(residual.error());
@@ -243,7 +226,7 @@ private:
   GnssMonitor monitor_;
   rclcpp::Publisher<geometry_msgs::msg::Vector3Stamped>::SharedPtr residual_publisher_;
   rclcpp::Publisher<quorum_msgs::msg::TrustReport>::SharedPtr trust_publisher_;
-  rclcpp::Subscription<px4_msgs::msg::SensorGps>::SharedPtr gps_subscription_;
+  rclcpp::Subscription<px4_msgs::msg::SensorGps>::SharedPtr gnss_subscription_;
   rclcpp::Subscription<px4_msgs::msg::SensorCombined>::SharedPtr imu_subscription_;
   rclcpp::Subscription<px4_msgs::msg::VehicleAttitude>::SharedPtr attitude_subscription_;
   LevelTransitions transitions_;

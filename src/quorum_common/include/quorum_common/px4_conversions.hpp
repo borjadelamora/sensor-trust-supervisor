@@ -5,7 +5,9 @@
 
 #include "builtin_interfaces/msg/time.hpp"
 #include "px4_msgs/msg/sensor_combined.hpp"
+#include "px4_msgs/msg/sensor_gps.hpp"
 #include "px4_msgs/msg/vehicle_attitude.hpp"
+#include "px4_msgs/msg/vehicle_optical_flow_vel.hpp"
 #include "rclcpp/time.hpp"
 
 #include "quorum_common/px4_time.hpp"
@@ -38,6 +40,19 @@ namespace quorum_common {
                                      .down_mps2 = static_cast<double>(msg.accelerometer_m_s2[2])};
 
   return ImuSample{.acceleration = acceleration, .time_s = time_s};
+}
+
+[[nodiscard]] inline VelocityNed gnss_from_msg(const px4_msgs::msg::SensorGps& msg)
+{
+  return VelocityNed{.north_mps = static_cast<double>(msg.vel_n_m_s),
+                     .east_mps = static_cast<double>(msg.vel_e_m_s),
+                     .down_mps = static_cast<double>(msg.vel_d_m_s)};
+}
+
+[[nodiscard]] inline VelocityNe flow_from_msg(const px4_msgs::msg::VehicleOpticalFlowVel& msg)
+{
+  return VelocityNe{.north_mps = static_cast<double>(msg.vel_ne[0]),
+                    .east_mps = static_cast<double>(msg.vel_ne[1])};
 }
 
 }  // namespace quorum_common

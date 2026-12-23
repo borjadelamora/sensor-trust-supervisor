@@ -35,5 +35,21 @@ TEST(Px4Conversions, KeepsTheBodyAxes)
   EXPECT_DOUBLE_EQ(sample.time_s, 2.5);
 }
 
+TEST(Px4Conversions, KeepsTheVelocityAxes)
+{
+  px4_msgs::msg::SensorGps fix;
+  fix.vel_n_m_s = 0.5F;
+  fix.vel_e_m_s = -0.25F;
+  fix.vel_d_m_s = 0.125F;
+  px4_msgs::msg::VehicleOpticalFlowVel flow;
+  flow.vel_ne = {0.5F, -0.25F};
+
+  EXPECT_DOUBLE_EQ(gnss_from_msg(fix).north_mps, 0.5);
+  EXPECT_DOUBLE_EQ(gnss_from_msg(fix).east_mps, -0.25);
+  EXPECT_DOUBLE_EQ(gnss_from_msg(fix).down_mps, 0.125);
+  EXPECT_DOUBLE_EQ(flow_from_msg(flow).north_mps, 0.5);
+  EXPECT_DOUBLE_EQ(flow_from_msg(flow).east_mps, -0.25);
+}
+
 }  // namespace
 }  // namespace quorum_common
