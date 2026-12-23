@@ -98,7 +98,8 @@ cleanup() {
   kill_stack
   true
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT TERM
 
 # Clear orphaned processes and locks
 kill_stack
