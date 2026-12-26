@@ -2,43 +2,14 @@
 #define QUORUM_ARBITER__VOTE_HPP_
 
 #include <algorithm>
-#include <array>
 #include <cassert>
 #include <cmath>
-#include <cstddef>
 #include <limits>
 #include <optional>
-#include <string_view>
-#include <utility>
+
+#include "quorum_arbiter/per_sensor.hpp"
 
 namespace quorum_arbiter {
-
-/// Sensor id for each of the measurements
-enum class SensorId : std::size_t { kGnss, kFlow, kCamera };
-
-/// Number of sensors
-constexpr std::size_t kSensorCount{3};
-
-constexpr std::array<SensorId, kSensorCount> kSensors{SensorId::kGnss, SensorId::kFlow,
-                                                      SensorId::kCamera};
-
-static_assert(std::to_underlying(SensorId::kCamera) + 1 == kSensorCount);
-
-[[nodiscard]] constexpr std::string_view to_string(SensorId sensor_id)
-{
-  switch (sensor_id) {
-    case SensorId::kGnss:
-      return "Gnss";
-
-    case SensorId::kFlow:
-      return "Flow";
-
-    case SensorId::kCamera:
-      return "Camera";
-  }
-
-  return "Unknown Sensor";
-}
 
 /// Type of verdict for the vote
 enum class Outcome { kAgreement, kUnattributed, kAccused };
@@ -60,7 +31,7 @@ struct Thresholds {
 /// Provide the verdict of a vote
 struct VoteResult {
   Outcome outcome{};
-  std::array<bool, kSensorCount> accused{};
+  PerSensor<bool> accused;
   double margin_mps{};
 };
 

@@ -1,7 +1,9 @@
 #ifndef QUORUM_MONITORS__TRUST_PUBLISHING_HPP_
 #define QUORUM_MONITORS__TRUST_PUBLISHING_HPP_
 
+#include <cassert>
 #include <cstdint>
+#include <cstdlib>
 
 #include "quorum_msgs/msg/trust_report.hpp"
 
@@ -19,9 +21,11 @@ namespace quorum_monitors {
       return quorum_msgs::msg::TrustReport::LEVEL_SUSPECT;
   }
 
-  // Unreachable while the switch is total, and suspect rather than trusted if it stops being
-  return quorum_msgs::msg::TrustReport::LEVEL_SUSPECT;
+  assert(false);
+  std::abort();
 }
+
+static_assert(level_constant(TrustLevel::kTrusted) != level_constant(TrustLevel::kSuspect));
 
 /// Holds the level last seen, so a node logs the transitions and not every sample
 class LevelTransitions final {

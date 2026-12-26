@@ -1,16 +1,15 @@
 #ifndef QUORUM_ARBITER__ARBITER_HPP_
 #define QUORUM_ARBITER__ARBITER_HPP_
 
-#include <array>
 #include <cassert>
 #include <cstdint>
 #include <expected>
 #include <optional>
-#include <utility>
 
 #include "quorum_common/velocity_reference.hpp"
 
 #include "quorum_arbiter/inertial_clock.hpp"
+#include "quorum_arbiter/per_sensor.hpp"
 #include "quorum_arbiter/trust_state.hpp"
 #include "quorum_arbiter/vote.hpp"
 
@@ -29,9 +28,9 @@ struct ArbiterLimits {
 
 struct Ruling {
   Residuals residuals{};
-  VoteResult vote_result{};
-  std::array<Evidence, kSensorCount> evidence{};
-  std::array<TrustLevel, kSensorCount> levels{};
+  VoteResult vote_result;
+  PerSensor<Evidence> evidence;
+  PerSensor<TrustLevel> levels;
 };
 
 /// Decides each sensor's trust level from the velocities and the monitor reports
@@ -73,7 +72,7 @@ public:
 
   void on_report(SensorId sensor, MonitorLevel level)
   {
-    reports_[std::to_underlying(sensor)] = Report{.level = level, .arrival_time_s = clock_.now_s()};
+    reports_[sensor] = Report{.level = level, .arrival_time_s = clock_.now_s()};
   }
 
   /// Runs one decision cycle, or returns nothing until every input has arrived
@@ -87,13 +86,12 @@ public:
 
     const VoteResult vote_result = vote(gaps, thresholds_);
 
-    std::array<Evidence, kSensorCount> sensor_evidence{};
+    const PerSensor<Evidence> sensor_evidence{evidence(SensorId::kGnss, vote_result),
+                                              evidence(SensorId::kFlow, vote_result),
+                                              evidence(SensorId::kCamera, vote_result)};
 
     for (const SensorId sensor_id : kSensors) {
-      const Evidence evidence_result = evidence(sensor_id, vote_result);
-      const std::size_t index = std::to_underlying(sensor_id);
-      sensor_evidence[index] = evidence_result;
-      trust_states_[index].advance(evidence_result, clock_.now_s());
+      trust_states_[sensor_id].advance(sensor_evidence[sensor_id], clock_.now_s());
     }
 
     anchor_if_agreed(vote_result, sensor_evidence);
@@ -105,21 +103,16 @@ public:
   }
 
 private:
-  [[nodiscard]] std::array<TrustLevel, kSensorCount> current_levels() const
+  [[nodiscard]] PerSensor<TrustLevel> current_levels() const
   {
-    std::array<TrustLevel, kSensorCount> levels{};
-
-    for (std::size_t i = 0; i < kSensorCount; i++) {
-      levels[i] = trust_states_[i].level();
-    }
-
-    return levels;
+    return {trust_states_[SensorId::kGnss].level(), trust_states_[SensorId::kFlow].level(),
+            trust_states_[SensorId::kCamera].level()};
   }
 
   [[nodiscard]] bool has_all_inputs() const
   {
-    for (const std::optional<Report>& report : reports_) {
-      if (!report.has_value()) {
+    for (const SensorId sensor_id : kSensors) {
+      if (!reports_[sensor_id].has_value()) {
         return false;
       }
     }
@@ -131,16 +124,16 @@ private:
     return clock_.now_s() - arrival_time_s <= max_sample_age_s_;
   }
 
-  [[nodiscard]] Residuals residuals(const std::array<TrustLevel, kSensorCount>& trust_level) const
+  [[nodiscard]] Residuals residuals(const PerSensor<TrustLevel>& trust_level) const
   {
     assert(gnss_.has_value() && flow_.has_value() && imu_stamp_s_.has_value());
 
     const Measurement gnss = *gnss_;
     const Measurement flow = *flow_;
-    const bool gnss_valid = fresh(gnss.arrival_time_s) &&
-                            trust_level[std::to_underlying(SensorId::kGnss)] != TrustLevel::kBanned;
-    const bool flow_valid = fresh(flow.arrival_time_s) &&
-                            trust_level[std::to_underlying(SensorId::kFlow)] != TrustLevel::kBanned;
+    const bool gnss_valid =
+        fresh(gnss.arrival_time_s) && trust_level[SensorId::kGnss] != TrustLevel::kBanned;
+    const bool flow_valid =
+        fresh(flow.arrival_time_s) && trust_level[SensorId::kFlow] != TrustLevel::kBanned;
     const std::expected<quorum_common::VelocityNed, quorum_common::ReferenceError>
         reference_velocity = reference_.velocity(*imu_stamp_s_);
 
@@ -166,9 +159,7 @@ private:
   {
     assert(has_all_inputs());
 
-    const std::size_t index = std::to_underlying(sensor_id);
-
-    const std::optional<Report>& report = reports_[index];
+    const std::optional<Report>& report = reports_[sensor_id];
 
     if (!fresh(report->arrival_time_s)) {
       return Evidence::kSilent;
@@ -182,31 +173,27 @@ private:
       return Evidence::kSilent;
     }
 
-    if (report->level == MonitorLevel::kTrusted && !vote_result.accused[index]) {
+    if (report->level == MonitorLevel::kTrusted && !vote_result.accused[sensor_id]) {
       return Evidence::kCleared;
     }
 
     return Evidence::kAccused;
   }
 
-  void anchor_if_agreed(const VoteResult& vote_result,
-                        const std::array<Evidence, kSensorCount>& sensor_evidence)
+  void anchor_if_agreed(const VoteResult& vote_result, const PerSensor<Evidence>& sensor_evidence)
   {
     assert(has_all_inputs());
-
-    const std::size_t gnss_index = std::to_underlying(SensorId::kGnss);
-    const std::size_t flow_index = std::to_underlying(SensorId::kFlow);
 
     // Only an invalid reference is re-anchored, so a drift shared by GNSS and flow cannot move it
     if (reference_.velocity(*imu_stamp_s_).has_value()) {
       return;
     }
 
-    if (sensor_evidence[gnss_index] != Evidence::kCleared ||
-        sensor_evidence[flow_index] != Evidence::kCleared ||
+    if (sensor_evidence[SensorId::kGnss] != Evidence::kCleared ||
+        sensor_evidence[SensorId::kFlow] != Evidence::kCleared ||
         vote_result.outcome != Outcome::kAgreement ||
-        trust_states_[gnss_index].level() != TrustLevel::kTrusted ||
-        trust_states_[flow_index].level() != TrustLevel::kTrusted) {
+        trust_states_[SensorId::kGnss].level() != TrustLevel::kTrusted ||
+        trust_states_[SensorId::kFlow].level() != TrustLevel::kTrusted) {
       return;
     }
 
@@ -232,14 +219,14 @@ private:
 
   quorum_common::ReferenceFeed reference_;
   InertialClock clock_;
-  std::array<TrustState, kSensorCount> trust_states_;
+  PerSensor<TrustState> trust_states_;
   Thresholds thresholds_;
   double max_sample_age_s_{};
 
   std::optional<Measurement> gnss_;
   std::optional<Measurement> flow_;
 
-  std::array<std::optional<Report>, kSensorCount> reports_;
+  PerSensor<std::optional<Report>> reports_{std::nullopt, std::nullopt, std::nullopt};
   std::optional<double> imu_stamp_s_;
 };
 

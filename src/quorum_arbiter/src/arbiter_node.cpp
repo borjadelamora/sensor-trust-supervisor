@@ -1,6 +1,7 @@
-#include <array>
+#include <cassert>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <exception>
 #include <expected>
 #include <limits>
@@ -76,9 +77,13 @@ constexpr double kMaxSampleAgeS = 0.1;
       return quorum_msgs::msg::TrustState::LEVEL_BANNED;
   }
 
-  // Never reached, the switch covers every level
-  return quorum_msgs::msg::TrustState::LEVEL_SUSPECT;
+  assert(false);
+  std::abort();
 }
+
+static_assert(level_constant(TrustLevel::kTrusted) != level_constant(TrustLevel::kSuspect) &&
+              level_constant(TrustLevel::kTrusted) != level_constant(TrustLevel::kBanned) &&
+              level_constant(TrustLevel::kSuspect) != level_constant(TrustLevel::kBanned));
 
 [[nodiscard]] constexpr uint8_t evidence_constant(Evidence evidence)
 {
@@ -93,9 +98,13 @@ constexpr double kMaxSampleAgeS = 0.1;
       return quorum_msgs::msg::TrustState::EVIDENCE_SILENT;
   }
 
-  // Never reached, the switch covers every kind of evidence
-  return quorum_msgs::msg::TrustState::EVIDENCE_SILENT;
+  assert(false);
+  std::abort();
 }
+
+static_assert(evidence_constant(Evidence::kAccused) != evidence_constant(Evidence::kCleared) &&
+              evidence_constant(Evidence::kAccused) != evidence_constant(Evidence::kSilent) &&
+              evidence_constant(Evidence::kCleared) != evidence_constant(Evidence::kSilent));
 
 [[nodiscard]] constexpr uint8_t outcome_constant(Outcome outcome)
 {
@@ -110,8 +119,25 @@ constexpr double kMaxSampleAgeS = 0.1;
       return quorum_msgs::msg::TrustState::OUTCOME_ACCUSED;
   }
 
-  // Never reached, the switch covers every outcome
-  return quorum_msgs::msg::TrustState::OUTCOME_UNATTRIBUTED;
+  assert(false);
+  std::abort();
+}
+
+static_assert(outcome_constant(Outcome::kAgreement) != outcome_constant(Outcome::kUnattributed) &&
+              outcome_constant(Outcome::kAgreement) != outcome_constant(Outcome::kAccused) &&
+              outcome_constant(Outcome::kUnattributed) != outcome_constant(Outcome::kAccused));
+
+[[nodiscard]] constexpr std::size_t sensor_constant(SensorId sensor_id)
+{
+  static_assert(kSensorCount == 3);
+
+  // The message is indexed by its own constants so ids must match them
+  static_assert(std::to_underlying(SensorId::kGnss) == quorum_msgs::msg::TrustState::SENSOR_GNSS);
+  static_assert(std::to_underlying(SensorId::kFlow) == quorum_msgs::msg::TrustState::SENSOR_FLOW);
+  static_assert(std::to_underlying(SensorId::kCamera) ==
+                quorum_msgs::msg::TrustState::SENSOR_CAMERA);
+
+  return std::to_underlying(sensor_id);
 }
 
 class ArbiterNode final : public rclcpp::Node {
@@ -234,12 +260,18 @@ private:
 
     message.stamp = stamp;
 
-    for (std::size_t i = 0; i < kSensorCount; ++i) {
-      message.level[i] = level_constant(ruling.levels[i]);
-      message.evidence[i] = evidence_constant(ruling.evidence[i]);
+    static_assert(message.level.size() == kSensorCount);
+    static_assert(message.evidence.size() == kSensorCount);
+    static_assert(message.accused.size() == kSensorCount);
+
+    for (const SensorId sensor_id : kSensors) {
+      const std::size_t i = sensor_constant(sensor_id);
+
+      message.level[i] = level_constant(ruling.levels[sensor_id]);
+      message.evidence[i] = evidence_constant(ruling.evidence[sensor_id]);
+      message.accused[i] = ruling.vote_result.accused[sensor_id];
     }
 
-    message.accused = ruling.vote_result.accused;
     message.outcome = outcome_constant(ruling.vote_result.outcome);
     message.margin_mps = ruling.vote_result.margin_mps;
 
@@ -252,17 +284,15 @@ private:
   }
 
   // Every change of trust is worth a line, so this one is not throttled
-  void report_changes(const std::array<TrustLevel, kSensorCount>& levels)
+  void report_changes(const PerSensor<TrustLevel>& levels)
   {
     for (const SensorId sensor_id : kSensors) {
-      const std::size_t index = std::to_underlying(sensor_id);
-
-      if (levels[index] == reported_levels_[index]) {
+      if (levels[sensor_id] == reported_levels_[sensor_id]) {
         continue;
       }
 
       const std::string_view sensor = to_string(sensor_id);
-      const std::string_view level = to_string(levels[index]);
+      const std::string_view level = to_string(levels[sensor_id]);
       RCLCPP_WARN(get_logger(), "%.*s %.*s", static_cast<int>(sensor.size()), sensor.data(),
                   static_cast<int>(level.size()), level.data());
     }
@@ -271,7 +301,8 @@ private:
   }
 
   Arbiter arbiter_;
-  std::array<TrustLevel, kSensorCount> reported_levels_{};
+  PerSensor<TrustLevel> reported_levels_{TrustLevel::kTrusted, TrustLevel::kTrusted,
+                                         TrustLevel::kTrusted};
 
   rclcpp::Publisher<quorum_msgs::msg::TrustState>::SharedPtr trust_state_publisher_;
 

@@ -10,7 +10,7 @@ namespace {
 // Different per pair so each residual is held to its own limit
 constexpr Thresholds kThresholds{.gnss_flow_mps = 1.0, .gnss_ref_mps = 2.0, .flow_ref_mps = 1.5};
 
-using Accused = std::array<bool, kSensorCount>;
+using Accused = PerSensor<bool>;
 
 struct Row {
   Residuals residuals;

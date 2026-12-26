@@ -1,9 +1,7 @@
 #include <gtest/gtest.h>
 
-#include <array>
 #include <cmath>
 #include <optional>
-#include <utility>
 
 #include "quorum_common/velocity_reference.hpp"
 
@@ -28,14 +26,11 @@ constexpr quorum_common::AccelerationFrd kHover{.down_mps2 = -9.8};
 
 constexpr VelocityNe kCruise{.north_mps = 1.0};
 
-constexpr std::size_t kGnss = std::to_underlying(SensorId::kGnss);
-constexpr std::size_t kFlow = std::to_underlying(SensorId::kFlow);
-constexpr std::size_t kCamera = std::to_underlying(SensorId::kCamera);
-
 struct Inputs {
   VelocityNe gnss{kCruise};
   VelocityNe flow{kCruise};
-  std::array<MonitorLevel, kSensorCount> reports{};
+  PerSensor<MonitorLevel> reports{MonitorLevel::kTrusted, MonitorLevel::kTrusted,
+                                  MonitorLevel::kTrusted};
   bool gnss_live{true};
 };
 
@@ -55,7 +50,7 @@ public:
       }
       arbiter_.on_flow(inputs.flow);
       for (const SensorId sensor : kSensors) {
-        arbiter_.on_report(sensor, inputs.reports[std::to_underlying(sensor)]);
+        arbiter_.on_report(sensor, inputs.reports[sensor]);
       }
       static_cast<void>(arbiter_.on_imu({.acceleration = kHover, .time_s = time_s_}));
       ruling = arbiter_.rule();
@@ -91,7 +86,7 @@ TEST(Arbiter, KeepsEverySensorTrustedWhileTheyAgree)
   ASSERT_TRUE(ruling.has_value());
   EXPECT_EQ(ruling->vote_result.outcome, Outcome::kAgreement);
   EXPECT_EQ(ruling->levels,
-            (std::array{TrustLevel::kTrusted, TrustLevel::kTrusted, TrustLevel::kTrusted}));
+            (PerSensor{TrustLevel::kTrusted, TrustLevel::kTrusted, TrustLevel::kTrusted}));
 }
 
 TEST(Arbiter, AccusesOnlyGnssWhenItLeavesFlowAndTheReference)
@@ -102,9 +97,20 @@ TEST(Arbiter, AccusesOnlyGnssWhenItLeavesFlowAndTheReference)
 
   ASSERT_TRUE(ruling.has_value());
   EXPECT_EQ(ruling->vote_result.outcome, Outcome::kAccused);
-  EXPECT_EQ(ruling->vote_result.accused, (std::array{true, false, false}));
-  EXPECT_EQ(ruling->levels[kGnss], TrustLevel::kSuspect);
-  EXPECT_EQ(ruling->levels[kFlow], TrustLevel::kTrusted);
+  EXPECT_EQ(ruling->vote_result.accused, (PerSensor{true, false, false}));
+  EXPECT_EQ(ruling->levels[SensorId::kGnss], TrustLevel::kSuspect);
+  EXPECT_EQ(ruling->levels[SensorId::kFlow], TrustLevel::kTrusted);
+}
+
+TEST(Arbiter, SuspectsOnlyFlowWhenItLeavesGnssAndTheReference)
+{
+  Flight flight;
+  static_cast<void>(flight.fly(1.0, {}));
+  const std::optional<Ruling> ruling = flight.fly(1.5, {.flow = {.north_mps = 3.0}});
+
+  ASSERT_TRUE(ruling.has_value());
+  EXPECT_EQ(ruling->levels,
+            (PerSensor{TrustLevel::kTrusted, TrustLevel::kSuspect, TrustLevel::kTrusted}));
 }
 
 TEST(Arbiter, AccusesBothWhenTheyDisagreeWithoutAReference)
@@ -115,7 +121,7 @@ TEST(Arbiter, AccusesBothWhenTheyDisagreeWithoutAReference)
   ASSERT_TRUE(ruling.has_value());
   EXPECT_FALSE(ruling->residuals.gnss_ref_mps.has_value());
   EXPECT_EQ(ruling->vote_result.outcome, Outcome::kUnattributed);
-  EXPECT_EQ(ruling->vote_result.accused, (std::array{true, true, false}));
+  EXPECT_EQ(ruling->vote_result.accused, (PerSensor{true, true, false}));
 }
 
 TEST(Arbiter, CountsAStaleInputAsSilence)
@@ -126,20 +132,20 @@ TEST(Arbiter, CountsAStaleInputAsSilence)
 
   ASSERT_TRUE(ruling.has_value());
   EXPECT_EQ(ruling->evidence,
-            (std::array{Evidence::kSilent, Evidence::kCleared, Evidence::kCleared}));
+            (PerSensor{Evidence::kSilent, Evidence::kCleared, Evidence::kCleared}));
 }
 
 TEST(Arbiter, LetsAMonitorAccuseItsSensorWhenTheVoteAgrees)
 {
   Flight flight;
   Inputs inputs;
-  inputs.reports[kCamera] = MonitorLevel::kSuspect;
+  inputs.reports[SensorId::kCamera] = MonitorLevel::kSuspect;
   const std::optional<Ruling> ruling = flight.fly(1.0, inputs);
 
   ASSERT_TRUE(ruling.has_value());
   EXPECT_EQ(ruling->vote_result.outcome, Outcome::kAgreement);
   EXPECT_EQ(ruling->evidence,
-            (std::array{Evidence::kCleared, Evidence::kCleared, Evidence::kAccused}));
+            (PerSensor{Evidence::kCleared, Evidence::kCleared, Evidence::kAccused}));
 }
 
 // Debounce 1 s and ban 2, so GNSS is banned well inside 3.5 of lying
@@ -150,10 +156,10 @@ TEST(Arbiter, StopsABannedGnssMeasuringGapsAgainstFlow)
   const std::optional<Ruling> ruling = flight.fly(3.5, {.gnss = {.north_mps = 3.0}});
 
   ASSERT_TRUE(ruling.has_value());
-  EXPECT_EQ(ruling->levels[kGnss], TrustLevel::kBanned);
+  EXPECT_EQ(ruling->levels[SensorId::kGnss], TrustLevel::kBanned);
   EXPECT_FALSE(ruling->residuals.gnss_flow_mps.has_value());
   EXPECT_FALSE(ruling->residuals.gnss_ref_mps.has_value());
-  EXPECT_EQ(ruling->levels[kFlow], TrustLevel::kTrusted);
+  EXPECT_EQ(ruling->levels[SensorId::kFlow], TrustLevel::kTrusted);
 }
 
 // Anchored at 1.0 m/s; GNSS and flow then agree at 1.5, a 0.5 gap that must not move it
