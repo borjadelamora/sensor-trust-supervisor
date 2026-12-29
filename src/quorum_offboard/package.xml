@@ -5,7 +5,7 @@
   <version>0.0.0</version>
   <description>Offboard control of a PX4 vehicle: arms, takes off, flies a waypoint list and lands</description>
   <maintainer email="borja@borjadelamora.com">borja</maintainer>
-  <license>MIT</license>
+  <license file="../../LICENSE">LicenseRef-Non-Commercial-Civilian-1.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

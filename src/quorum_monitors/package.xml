@@ -5,7 +5,7 @@
   <version>0.0.0</version>
   <description>Per-sensor monitors that cross-check the relayed sensor topics against independent references</description>
   <maintainer email="borja@borjadelamora.com">borja</maintainer>
-  <license>MIT</license>
+  <license file="../../LICENSE">LicenseRef-Non-Commercial-Civilian-1.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
   <buildtool_depend>eigen3_cmake_module</buildtool_depend>

@@ -1,21 +1,127 @@
-MIT License
+Non-Commercial Civilian Licence 1.0
 
-Copyright (c) 2026 Borja de la Mora
+Copyright (c) 2026 Borja de la Mora ("the author")
+Outside the uses permitted here, the author reserves all rights, including for
+text and data mining and for training machine-learning models.
+SPDX-License-Identifier: LicenseRef-Non-Commercial-Civilian-1.0
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This licence permits the non-commercial uses in section 1. It is meant to keep
+the software out of military or defence use (section 2), which is never
+permitted. Every other use needs the author's written permission (section 4).
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+"The software" is the code, documentation and data published with this file,
+any part of them, and anything adapted from them, such as a changed or ported
+version. Third-party material that the author includes keeps its own terms.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+"Use" of the software means copying, running, changing, publishing or otherwise
+sharing it, building it into something else, or training a machine-learning
+model on it.
+
+1. Permitted without asking
+
+You may make non-commercial use of the software for research, teaching, study
+and personal projects, on condition that you make no military or defence use of
+it (section 2) and keep to section 3. This licence does not permit a use that
+breaks either section.
+
+Use by or for a business, the police or a border authority, or in a project that
+one of them wholly or partly pays for, needs permission under section 4, even
+for research. Grants from other public bodies and from foundations, and gifts
+with nothing owed in return, do not count as such payment. For military or
+defence money, section 2 applies instead.
+
+Schools and universities are not businesses here, and neither are public or
+non-profit research institutes. Selling the software or anything built on it is
+commercial. General tuition fees, and advertising or donations around a hobby
+project, are not.
+
+Peer reviewers appointed by a journal or conference, the author's examiners, and
+employers to whom the author has applied may copy and run the software without
+asking, but only to assess the work under review or the author.
+
+By using the software you accept this licence and promise to keep to it. If you
+use it for an organisation, this licence applies to the organisation too. Copies
+are licensed, not sold.
+
+2. No military or defence use
+
+This licence permits no one to make military or defence use of the software. The
+author gives no permission for such use, even on request.
+
+"Military or defence use" means any use of the software, changed or not, alone
+or as part of something else, if the use is
+
+(a) wholly or partly for military, national defence, defence industry, weapons,
+    intelligence or other national security purposes, whoever carries it out;
+(b) carried out by, with or for a military or defence body; or
+(c) part of a project that such a body wholly or partly funds, gifts included.
+
+It makes no difference that the body acts or funds through others, or that the
+use is research, development or testing.
+
+"Military or defence bodies" are armed forces, gendarmeries and other
+paramilitary forces; ministries, departments and agencies of defence or war;
+defence research institutes and laboratories, including those at universities;
+intelligence agencies; military alliances; and public defence programmes. They
+also include any organisation or company division that mainly works for such
+bodies, or that mainly develops, makes or sells weapons or military equipment.
+
+A use is not military or defence use merely because
+
+- its subject is spoofing, navigation or drones;
+- it helps to protect civil transport or civil infrastructure, even if a funder
+  calls that national security;
+- a military or defence body funds other projects, or shared equipment, in the
+  same group or institution; or
+- you serve in or work for such a body and use the software for your own
+  civilian study or hobby.
+
+A reviewer's, examiner's or employer's assessment under section 1 is not
+military or defence use.
+
+3. Sharing
+
+Every copy you share under section 1, changed or not, must be free of charge,
+include this file, keep the copyright and licence lines in the source files, and
+stay under this licence. Any permission a recipient has comes directly from the
+author, and only the author can widen it.
+
+Your own code that calls or includes the software may have another licence. The
+software, changed or not, keeps this one.
+
+4. Any other use
+
+Any other use, including commercial use, needs the author's written permission
+first. To ask, or if you are unsure, write to borja@borjadelamora.com.
+
+A written permission covers only the person or organisation and the use that it
+names. Military or defence use is excluded from every written permission,
+whether or not the permission says so. If a written permission lets you share
+the software, every copy you share must carry this exclusion.
+
+5. Duration and breach
+
+The permission in section 1 is worldwide and lasts as long as the rights in the
+software. Later versions of the software under other terms do not end it.
+
+Anyone who knowingly makes military or defence use of the software immediately
+loses every permission under this licence, including written ones. The loss also
+covers other versions of the software.
+
+Any other breach ends your permission unless you put it right within 30 days of
+learning of it. The breach itself was never permitted, and you remain liable for
+it. Anyone without permission must delete every copy if the author asks. Those
+who took no part in the breach keep their permission.
+
+6. Reading, quoting and your legal rights
+
+You need no permission to read the published files online, to cite or criticise
+them, to quote short excerpts, or to publish findings, measurements and figures
+from a permitted use. Rights that the law gives you stay as they are. The
+summary in the README does not change this licence.
+
+7. No warranty, no liability
+
+The software comes as is, and the author gives no warranty for it. As far as the
+law allows, the author is not liable for any loss, damage or injury that comes
+from it or its use, even if the author was negligent.

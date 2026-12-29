@@ -16,7 +16,7 @@ setup(
     maintainer="borja",
     maintainer_email="borja@borjadelamora.com",
     description="Relays the sensor topics the supervision layer reads, and corrupts them on demand",
-    license="MIT",
+    license="LicenseRef-Non-Commercial-Civilian-1.0",
     entry_points={
         "console_scripts": ["relay_node = quorum_injector.relay_node:main"],
     },

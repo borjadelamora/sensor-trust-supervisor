@@ -5,7 +5,7 @@
   <version>0.0.0</version>
   <description>Header-only pieces shared by the monitors and the arbiter</description>
   <maintainer email="borja@borjadelamora.com">borja</maintainer>
-  <license>MIT</license>
+  <license file="../../LICENSE">LicenseRef-Non-Commercial-Civilian-1.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
   <buildtool_depend>eigen3_cmake_module</buildtool_depend>

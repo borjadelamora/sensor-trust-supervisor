@@ -5,7 +5,7 @@
   <version>0.0.0</version>
   <description>Cross-sensor vote and trust arbitration over the monitored channels</description>
   <maintainer email="borja@borjadelamora.com">borja</maintainer>
-  <license>MIT</license>
+  <license file="../../LICENSE">LicenseRef-Non-Commercial-Civilian-1.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
