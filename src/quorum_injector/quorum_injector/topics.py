@@ -5,6 +5,7 @@ from px4_msgs.msg import (
     SensorCombined,
     SensorGps,
     SensorOpticalFlow,
+    VehicleAirData,
     VehicleAttitude,
     VehicleOpticalFlowVel,
 )
@@ -39,5 +40,6 @@ def relayed_topics() -> tuple[MirroredTopic, ...]:
         MirroredTopic(VehicleOpticalFlowVel, OUT_PREFIX + "vehicle_optical_flow_vel"),
         MirroredTopic(VehicleAttitude, OUT_PREFIX + "vehicle_attitude"),
         MirroredTopic(DistanceSensor, OUT_PREFIX + "distance_sensor"),
+        MirroredTopic(VehicleAirData, OUT_PREFIX + "vehicle_air_data"),
         MirroredTopic(Image, "/camera/flow_image"),
     )

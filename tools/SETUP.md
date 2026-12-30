@@ -121,9 +121,10 @@ and takes a few minutes. The reason for the world is [ADR-0003](../docs/decision
 on the default world the flow sensor sees a blank grey plane and reads roughly a tenth of true
 speed.
 
-None of the flow topics reach ROS 2 as the bridge ships. `dds_topics.yaml` in
-`~/PX4-Autopilot/src/modules/uxrce_dds_client/` lists what gets bridged, and flow appears there
-only under `subscriptions:`, which is the wrong direction. Three entries go into `publications:`:
+Neither the flow topics nor the barometer reach ROS 2 as the bridge ships. `dds_topics.yaml` in
+`~/PX4-Autopilot/src/modules/uxrce_dds_client/` lists what gets bridged. Flow appears there only
+under `subscriptions:`, which is the wrong direction, and `vehicle_air_data`, the barometer, is not
+listed. Four entries go into `publications:`:
 
 ```yaml
   - topic: /fmu/out/vehicle_optical_flow_vel
@@ -134,10 +135,13 @@ only under `subscriptions:`, which is the wrong direction. Three entries go into
 
   - topic: /fmu/out/distance_sensor
     type: px4_msgs::msg::DistanceSensor
+
+  - topic: /fmu/out/vehicle_air_data
+    type: px4_msgs::msg::VehicleAirData
 ```
 
 Then `make px4_sitl` again, since the file is read at build time and the bridge code is generated
-from it. `px4_msgs` at `v1.17.0` already has all three message definitions, so it needs no
+from it. `px4_msgs` at `v1.17.0` already has all four message definitions, so it needs no
 rebuild.
 
 `vehicle_optical_flow_vel` is the one that matters: flow velocity in m/s, scaled by range and

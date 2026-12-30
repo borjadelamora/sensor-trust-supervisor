@@ -303,12 +303,14 @@ TOPICS=(
   /fmu/out/vehicle_gps_position
   /fmu/out/sensor_combined
   /fmu/out/vehicle_attitude
+  /fmu/out/vehicle_air_data
   /fmu/out/vehicle_local_position_v1
   /fmu/out/vehicle_status_v1
   /fmu/out/vehicle_land_detected
   /quorum/vehicle_gps_position
   /quorum/sensor_combined
   /quorum/vehicle_attitude
+  /quorum/vehicle_air_data
 )
 
 # Only the flow airframe carries these
