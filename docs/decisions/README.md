@@ -19,3 +19,5 @@ This folder is a collection of Architecture Decision Records following the forma
 | [0006](0006-attack-strength-and-the-relayed-range.md) | Attack strength and the relayed range | Accepted |
 | [0007](0007-uncapped-accusations-and-the-all-untrusted-failsafe.md) | Uncapped accusations and the all-untrusted fail-safe | Accepted |
 | [0008](0008-arbiter-reference-and-clock.md) | The arbiter's reference and its clock | Accepted |
+| [0009](0009-state-estimation-as-what-quorum-protects.md) | State estimation as what Quorum protects | Accepted |
+| [0010](0010-gps-as-the-start-of-dead-reckoning.md) | GPS as the start of dead reckoning | Accepted |
