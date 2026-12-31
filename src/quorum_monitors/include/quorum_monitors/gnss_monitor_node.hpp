@@ -24,6 +24,7 @@
 namespace quorum_monitors {
 
 using quorum_common::attitude_from_msg;
+using quorum_common::GeoPosition;
 using quorum_common::gnss_from_msg;
 using quorum_common::imu_from_msg;
 using quorum_common::kLogThrottleMs;

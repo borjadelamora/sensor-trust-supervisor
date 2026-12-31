@@ -9,6 +9,7 @@ namespace quorum_monitors {
 using quorum_common::AccelerationFrd;
 using quorum_common::Attitude;
 using quorum_common::AttitudeSample;
+using quorum_common::FlowSample;
 using quorum_common::ImuSample;
 using quorum_common::kGravityMps2;
 using quorum_common::ReferenceLimits;

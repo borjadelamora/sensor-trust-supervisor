@@ -46,6 +46,12 @@ if(BUILD_TESTING)
 
   ament_add_gtest(test_px4_conversions test/test_px4_conversions.cpp)
   target_link_libraries(test_px4_conversions ${PROJECT_NAME})
+
+  ament_add_gtest(test_horizontal_position test/test_horizontal_position.cpp)
+  target_link_libraries(test_horizontal_position ${PROJECT_NAME})
+
+  ament_add_gtest(test_flow_position test/test_flow_position.cpp)
+  target_link_libraries(test_flow_position ${PROJECT_NAME})
 endif()
 
 install(DIRECTORY include/ DESTINATION include)

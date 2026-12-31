@@ -2,7 +2,9 @@
 
 #include <cmath>
 #include <cstdint>
+#include <numbers>
 
+#include "quorum_common/horizontal_position.hpp"
 #include "quorum_common/velocity_reference.hpp"
 
 #include "quorum_monitors/gnss_monitor.hpp"
@@ -12,9 +14,12 @@ namespace quorum_monitors {
 using quorum_common::AccelerationFrd;
 using quorum_common::Attitude;
 using quorum_common::AttitudeSample;
+using quorum_common::GeoPosition;
 using quorum_common::ImuSample;
+using quorum_common::kEarthRadiusM;
 using quorum_common::kGravityMps2;
 using quorum_common::ReferenceLimits;
+using quorum_common::to_radians;
 using quorum_common::VelocityNed;
 
 namespace {
@@ -57,14 +62,6 @@ std::expected<VelocityNed, ResidualError> step(GnssMonitor& monitor, const Veloc
   static_cast<void>(monitor.on_imu(ImuSample{.acceleration = kLevelAtRest, .time_s = time_s}));
 
   return monitor.check_velocity(gps, time_s);
-}
-
-TEST(DisplacementM, ConvertsADegreeDeltaToMetresOnBothAxes)
-{
-  EXPECT_NEAR(displacement_m(kBase, {kBase.latitude_deg + 0.001, kBase.longitude_deg}).north_m,
-              111.1949, 1e-3);
-  EXPECT_NEAR(displacement_m(kBase, {kBase.latitude_deg, kBase.longitude_deg + 0.001}).east_m,
-              88.3205, 1e-3);
 }
 
 // The long interval is a 50 m step spread across one of PX4's catch-up bursts

@@ -128,6 +128,11 @@ struct VelocityNe {
   double east_mps{};
 };
 
+struct FlowSample {
+  VelocityNe velocity{};
+  double time_s{};
+};
+
 /// Horizontal distance between two velocities
 [[nodiscard]] inline double horizontal_residual_mps(const VelocityNe& flow,
                                                     const VelocityNed& reference)

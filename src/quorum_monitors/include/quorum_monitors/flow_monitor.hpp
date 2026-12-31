@@ -12,11 +12,6 @@
 
 namespace quorum_monitors {
 
-struct FlowSample {
-  quorum_common::VelocityNe velocity{};
-  double time_s{};
-};
-
 /// Watches optical flow against a reference anchored on the flow it is fed
 class FlowMonitor final : public SensorMonitor {
 public:
@@ -37,7 +32,7 @@ public:
     return reference_.on_imu(imu);
   }
 
-  [[nodiscard]] std::expected<double, ResidualError> on_flow(const FlowSample& flow)
+  [[nodiscard]] std::expected<double, ResidualError> on_flow(const quorum_common::FlowSample& flow)
   {
     if (judgement_ && flow.time_s <= judgement_->time_s) {
       return std::unexpected(ResidualError::kNotAdvanced);

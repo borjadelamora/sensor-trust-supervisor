@@ -5,10 +5,10 @@
 #include <cmath>
 #include <cstdint>
 #include <expected>
-#include <numbers>
 #include <optional>
 #include <string_view>
 
+#include "quorum_common/horizontal_position.hpp"
 #include "quorum_common/velocity_reference.hpp"
 
 #include "quorum_monitors/debounce.hpp"
@@ -16,22 +16,10 @@
 
 namespace quorum_monitors {
 
-/// A GPS fix in WGS84, horizontal only: the gate bounds lateral speed and nothing else
-struct GeoPosition {
-  double latitude_deg{};
-  double longitude_deg{};
-};
-
 /// A fix and the time it was stamped, so the gate never reads a clock of its own
 struct FixSample {
-  GeoPosition position{};
+  quorum_common::GeoPosition position{};
   double time_s{};
-};
-
-/// Displacement between two fixes in the local tangent plane
-struct OffsetNe {
-  double north_m{};
-  double east_m{};
 };
 
 /// speed_mps is averaged over dt_s, the interval the two fixes were taken across
@@ -50,9 +38,6 @@ struct GateLimits {
   double min_interval_s{};
   double max_interval_s{};
 };
-
-// Spherical earth, the same radius the injector's shift_lat_lon uses, so the two invert
-constexpr double kEarthRadiusM = 6'371'000.0;
 
 [[nodiscard]] constexpr bool advances_reference(const std::expected<GateVerdict, GateError>& result)
 {
@@ -81,28 +66,9 @@ constexpr double kEarthRadiusM = 6'371'000.0;
   return "Unknown Gate Error";
 }
 
-[[nodiscard]] constexpr double to_radians(double degrees)
-{
-  return degrees * std::numbers::pi / 180.0;
-}
-
-/// Small-angle conversion of a lat/lon delta to metres. Requires |from.latitude_deg| < 89
-[[nodiscard]] inline OffsetNe displacement_m(const GeoPosition& from, const GeoPosition& to)
-{
-  assert(std::abs(from.latitude_deg) < 89.0);
-
-  const double delta_lat_rad = to_radians(to.latitude_deg - from.latitude_deg);
-  const double delta_lon_rad = to_radians(to.longitude_deg - from.longitude_deg);
-
-  const double north_m = delta_lat_rad * kEarthRadiusM;
-  // The two fixes sit centimetres apart, so the first latitude scales both
-  const double east_m = delta_lon_rad * std::cos(to_radians(from.latitude_deg)) * kEarthRadiusM;
-
-  return OffsetNe{.north_m = north_m, .east_m = east_m};
-}
-
 /// Requires @p dt_s > 0
-[[nodiscard]] inline double horizontal_speed_mps(const OffsetNe& offset, double dt_s)
+[[nodiscard]] inline double horizontal_speed_mps(const quorum_common::PositionNe& offset,
+                                                 double dt_s)
 {
   assert(dt_s > 0.0);
   return std::hypot(offset.north_m, offset.east_m) / dt_s;
@@ -130,7 +96,8 @@ constexpr double kEarthRadiusM = 6'371'000.0;
     return std::unexpected(GateError::kGap);
   }
 
-  const OffsetNe offset = displacement_m(previous.position, current.position);
+  const quorum_common::PositionNe offset =
+      quorum_common::displacement_m(previous.position, current.position);
   const double speed_mps = horizontal_speed_mps(offset, dt_s);
 
   return GateVerdict{
