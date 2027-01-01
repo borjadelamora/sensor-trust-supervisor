@@ -5,6 +5,8 @@
 #include <cmath>
 #include <numbers>
 
+#include "quorum_common/velocity_reference.hpp"
+
 namespace quorum_common {
 
 /// A GPS fix in WGS84, horizontal only
@@ -40,6 +42,16 @@ constexpr double kEarthRadiusM = 6'371'000.0;
   const double east_m = delta_lon_rad * std::cos(to_radians(from.latitude_deg)) * kEarthRadiusM;
 
   return PositionNe{.north_m = north_m, .east_m = east_m};
+}
+
+[[nodiscard]] inline PositionNe integrate(const PositionNe& previous, const VelocityNe& velocity,
+                                          double dt_s)
+{
+  assert(dt_s > 0.0);
+  return PositionNe{
+      .north_m = previous.north_m + velocity.north_mps * dt_s,
+      .east_m = previous.east_m + velocity.east_mps * dt_s,
+  };
 }
 
 }  // namespace quorum_common

@@ -14,16 +14,6 @@ struct FlowPositionLimits {
   double max_gap_s{};
 };
 
-[[nodiscard]] inline PositionNe integrate(const PositionNe& previous, const VelocityNe& velocity,
-                                          double dt_s)
-{
-  assert(dt_s > 0.0);
-  return PositionNe{
-      .north_m = previous.north_m + velocity.north_mps * dt_s,
-      .east_m = previous.east_m + velocity.east_mps * dt_s,
-  };
-}
-
 class FlowPosition final {
 public:
   explicit FlowPosition(FlowPositionLimits limits) : limits_(limits)
