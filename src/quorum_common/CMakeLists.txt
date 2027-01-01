@@ -55,6 +55,9 @@ if(BUILD_TESTING)
 
   ament_add_gtest(test_imu_position test/test_imu_position.cpp)
   target_link_libraries(test_imu_position ${PROJECT_NAME})
+
+  ament_add_gtest(test_baro_velocity test/test_baro_velocity.cpp)
+  target_link_libraries(test_baro_velocity ${PROJECT_NAME})
 endif()
 
 install(DIRECTORY include/ DESTINATION include)
