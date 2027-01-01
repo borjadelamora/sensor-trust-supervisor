@@ -6,6 +6,7 @@
 #include "builtin_interfaces/msg/time.hpp"
 #include "px4_msgs/msg/sensor_combined.hpp"
 #include "px4_msgs/msg/sensor_gps.hpp"
+#include "px4_msgs/msg/vehicle_air_data.hpp"
 #include "px4_msgs/msg/vehicle_attitude.hpp"
 #include "px4_msgs/msg/vehicle_optical_flow_vel.hpp"
 #include "rclcpp/time.hpp"
@@ -47,6 +48,16 @@ namespace quorum_common {
   return VelocityNed{.north_mps = static_cast<double>(msg.vel_n_m_s),
                      .east_mps = static_cast<double>(msg.vel_e_m_s),
                      .down_mps = static_cast<double>(msg.vel_d_m_s)};
+}
+
+[[nodiscard]] inline double gnss_altitude_msl_m(const px4_msgs::msg::SensorGps& msg)
+{
+  return msg.altitude_msl_m;
+}
+
+[[nodiscard]] inline double baro_altitude_msl_m(const px4_msgs::msg::VehicleAirData& msg)
+{
+  return static_cast<double>(msg.baro_alt_meter);
 }
 
 [[nodiscard]] inline VelocityNe flow_from_msg(const px4_msgs::msg::VehicleOpticalFlowVel& msg)
