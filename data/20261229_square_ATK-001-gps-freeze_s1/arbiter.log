@@ -1,0 +1,5 @@
+[INFO] [1798538535.403220571] [arbiter]: imu sample rejected: Gap
+[WARN] [1798538536.809933432] [arbiter]: Gnss Suspect
+[WARN] [1798538537.441576384] [arbiter]: Flow Suspect
+[WARN] [1798538540.733437027] [arbiter]: Gnss Banned
+[WARN] [1798538544.698271059] [arbiter]: Flow Trusted
