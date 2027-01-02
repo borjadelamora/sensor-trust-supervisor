@@ -1,0 +1,4 @@
+[INFO] [1798900244.151548927] [relay_node]: ATK-017 [gps]: GpsLost() at 20.00 s for 4.5, seed 1
+[INFO] [1798900244.152006717] [relay_node]: ATK-017 [gps]: GpsSpoof(offset_m=30.0, up_m=10.0, bearing_deg=60.0, profile=Step()) at 24.50 s for None, seed 1
+[INFO] [1798900244.200734525] [relay_node]: onsets count from px4 stamp 1798900241.549 s
+[WARN] [1798900263.192828327] [relay_node]: corrupting /quorum/vehicle_gps_position from 20.02 s

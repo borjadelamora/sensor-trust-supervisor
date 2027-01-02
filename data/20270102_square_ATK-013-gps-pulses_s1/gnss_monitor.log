@@ -1,0 +1,19 @@
+[INFO] [1798899798.597944496] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798899798.598178948] [gnss_monitor]: imu sample rejected: Not Advanced
+[INFO] [1798899805.372903278] [gnss_monitor]: imu sample rejected: Gap
+[INFO] [1798899805.373012324] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798899810.201519726] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798899813.219634277] [gnss_monitor]: imu sample rejected: Gap
+[INFO] [1798899813.236022336] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798899824.628512902] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798899831.210131385] [gnss_monitor]: imu sample rejected: Gap
+[INFO] [1798899831.211090405] [gnss_monitor]: gps interval too long to judge
+[INFO] [1798899831.211120264] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798899843.055508888] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798899843.055761299] [gnss_monitor]: imu sample rejected: Not Advanced
+[INFO] [1798899845.968426656] [gnss_monitor]: imu sample rejected: Gap
+[INFO] [1798899845.972822832] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798899856.866073505] [gnss_monitor]: gps velocity skipped: No Reference
+[INFO] [1798899856.866277655] [gnss_monitor]: imu sample rejected: Not Advanced
+[INFO] [1798899860.093515532] [gnss_monitor]: imu sample rejected: Gap
+[INFO] [1798899860.098187303] [gnss_monitor]: gps velocity skipped: No Reference

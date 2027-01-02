@@ -1,0 +1,7 @@
+[INFO] [1798899909.826312888] [relay_node]: ATK-014 [gps]: GpsSpoof(offset_m=94.0, up_m=0.0, bearing_deg=60.0, profile=Linear(rise_s=49.5, ease_s=2.5)) at 32.05 s for None, seed 1
+[INFO] [1798899909.827106651] [relay_node]: ATK-014 [camera]: CameraDazzle(intensity=1.0, profile=Step()) at 18.58 s for None, seed 1
+[INFO] [1798899909.873498362] [relay_node]: onsets count from px4 stamp 1798899909.434 s
+[WARN] [1798899929.104069546] [relay_node]: corrupting /quorum/flow_image from 18.58 s
+[WARN] [1798899929.105911701] [relay_node]: corrupting /quorum/sensor_optical_flow from 18.58 s
+[WARN] [1798899929.107508444] [relay_node]: corrupting /quorum/vehicle_optical_flow_vel from 18.58 s
+[WARN] [1798899942.357401671] [relay_node]: corrupting /quorum/vehicle_gps_position from 32.06 s

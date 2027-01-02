@@ -1,0 +1,7 @@
+[INFO] [1798900132.205727439] [relay_node]: ATK-016 [gps]: GpsSpoof(offset_m=8.0, up_m=0.0, bearing_deg=60.0, profile=Step()) at 20.00 s for 3.0, seed 1
+[INFO] [1798900132.206300717] [relay_node]: ATK-016 [gps]: GpsSpoof(offset_m=16.0, up_m=0.0, bearing_deg=60.0, profile=Step()) at 23.00 s for 3.0, seed 1
+[INFO] [1798900132.206641273] [relay_node]: ATK-016 [gps]: GpsSpoof(offset_m=24.0, up_m=0.0, bearing_deg=60.0, profile=Step()) at 26.00 s for 3.0, seed 1
+[INFO] [1798900132.206994621] [relay_node]: ATK-016 [gps]: GpsSpoof(offset_m=32.0, up_m=0.0, bearing_deg=60.0, profile=Step()) at 29.00 s for 3.0, seed 1
+[INFO] [1798900132.207304665] [relay_node]: ATK-016 [gps]: GpsSpoof(offset_m=40.0, up_m=0.0, bearing_deg=60.0, profile=Step()) at 32.00 s for None, seed 1
+[INFO] [1798900132.252079405] [relay_node]: onsets count from px4 stamp 1798900131.489 s
+[WARN] [1798900152.110767627] [relay_node]: corrupting /quorum/vehicle_gps_position from 20.02 s

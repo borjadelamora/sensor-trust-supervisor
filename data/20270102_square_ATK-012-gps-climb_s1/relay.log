@@ -1,0 +1,3 @@
+[INFO] [1798900375.958874333] [relay_node]: ATK-012 [gps]: GpsSpoof(offset_m=0.0, up_m=94.0, bearing_deg=0.0, profile=Linear(rise_s=49.5, ease_s=2.5)) at 20.05 s for None, seed 1
+[INFO] [1798900376.004828334] [relay_node]: onsets count from px4 stamp 1798900373.400 s
+[WARN] [1798900394.229991809] [relay_node]: corrupting /quorum/vehicle_gps_position from 20.06 s

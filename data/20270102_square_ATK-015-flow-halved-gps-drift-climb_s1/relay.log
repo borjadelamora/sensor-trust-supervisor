@@ -1,0 +1,6 @@
+[INFO] [1798900020.775719900] [relay_node]: ATK-015 [gps]: GpsSpoof(offset_m=94.0, up_m=94.0, bearing_deg=60.0, profile=Linear(rise_s=49.5, ease_s=2.5)) at 32.05 s for None, seed 1
+[INFO] [1798900020.776299469] [relay_node]: ATK-015 [flow]: FlowCorruption(scale=0.5, profile=Step()) at 21.80 s for None, seed 1
+[INFO] [1798900023.747903131] [relay_node]: onsets count from px4 stamp 1798900022.886 s
+[WARN] [1798900044.691869096] [relay_node]: corrupting /quorum/vehicle_optical_flow_vel from 21.81 s
+[WARN] [1798900044.697175779] [relay_node]: corrupting /quorum/distance_sensor from 21.81 s
+[WARN] [1798900055.734455939] [relay_node]: corrupting /quorum/vehicle_gps_position from 32.06 s

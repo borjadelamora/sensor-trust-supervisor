@@ -1,0 +1,6 @@
+[INFO] [1798899916.991521619] [arbiter]: imu sample rejected: Gap
+[INFO] [1798899932.573539545] [arbiter]: imu sample rejected: Gap
+[WARN] [1798899932.977272574] [arbiter]: Flow Suspect
+[WARN] [1798899933.481338384] [arbiter]: Camera Suspect
+[WARN] [1798899936.756698382] [arbiter]: Camera Banned
+[WARN] [1798899939.482248483] [arbiter]: Flow Banned

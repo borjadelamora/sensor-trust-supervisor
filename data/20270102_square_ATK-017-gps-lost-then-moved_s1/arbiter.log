@@ -1,0 +1,10 @@
+[INFO] [1798900254.587280300] [arbiter]: imu sample rejected: Gap
+[INFO] [1798900263.193124068] [arbiter]: gps fix carries no velocity
+[INFO] [1798900263.767351519] [arbiter]: imu sample rejected: Gap
+[INFO] [1798900264.204388793] [arbiter]: gps fix carries no velocity
+[INFO] [1798900265.227110662] [arbiter]: gps fix carries no velocity
+[WARN] [1798900265.287291516] [arbiter]: Gnss Suspect
+[WARN] [1798900269.643941207] [arbiter]: Gnss Trusted
+[INFO] [1798900279.858628419] [arbiter]: imu sample rejected: Gap
+[INFO] [1798900295.597697576] [arbiter]: imu sample rejected: Gap
+[INFO] [1798900315.332836028] [arbiter]: imu sample rejected: Gap

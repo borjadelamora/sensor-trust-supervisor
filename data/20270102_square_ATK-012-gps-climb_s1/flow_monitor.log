@@ -1,0 +1,13 @@
+[INFO] [1798900379.524017533] [flow_monitor]: flow sample rejected: No Reference
+[INFO] [1798900384.117100024] [flow_monitor]: imu sample rejected: Gap
+[INFO] [1798900384.122497724] [flow_monitor]: flow sample rejected: No Reference
+[INFO] [1798900389.434848649] [flow_monitor]: flow sample rejected: No Reference
+[INFO] [1798900399.412933722] [flow_monitor]: flow sample rejected: No Reference
+[INFO] [1798900399.416769273] [flow_monitor]: imu sample rejected: Stale Attitude
+[INFO] [1798900411.902807249] [flow_monitor]: flow sample rejected: No Reference
+[INFO] [1798900414.854693811] [flow_monitor]: imu sample rejected: Gap
+[INFO] [1798900414.881198640] [flow_monitor]: flow sample rejected: No Reference
+[INFO] [1798900425.621946053] [flow_monitor]: flow sample rejected: No Reference
+[INFO] [1798900429.605331253] [flow_monitor]: flow sample rejected: Not Advanced
+[INFO] [1798900429.620263323] [flow_monitor]: imu sample rejected: Gap
+[INFO] [1798900442.909066815] [flow_monitor]: flow sample rejected: No Reference

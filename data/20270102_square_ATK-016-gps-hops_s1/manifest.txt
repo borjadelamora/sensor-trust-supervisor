@@ -1,0 +1,12 @@
+run: 20270102_square_ATK-016-gps-hops_s1
+mission: square
+model: gz_x500_flow
+world: baylands
+seed: 1
+date: 2027-01-02T15:29:59+01:00
+commit: 24e8a83
+px4_version: v1.17.0
+home_yaw_rad: 3.2228
+camera_gz_topic: /world/baylands/model/x500_flow_0/link/flow_link/sensor/flow_camera/image
+scenario: ATK-016-gps-hops
+exit_code: 0

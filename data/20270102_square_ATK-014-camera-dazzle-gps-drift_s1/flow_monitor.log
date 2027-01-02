@@ -1,0 +1,20 @@
+[INFO] [1798899913.152667522] [flow_monitor]: flow sample rejected: No Reference
+[INFO] [1798899913.157893405] [flow_monitor]: imu sample rejected: Not Advanced
+[INFO] [1798899916.991511825] [flow_monitor]: imu sample rejected: Gap
+[INFO] [1798899917.010746710] [flow_monitor]: flow sample rejected: No Reference
+[INFO] [1798899922.086411844] [flow_monitor]: flow sample rejected: No Reference
+[INFO] [1798899932.566824009] [flow_monitor]: flow sample rejected: No Reference
+[WARN] [1798899936.146704096] [flow_monitor]: flow Suspect at 4.11 m/s
+[INFO] [1798899943.533292890] [flow_monitor]: flow sample rejected: No Reference
+[INFO] [1798899947.430124245] [flow_monitor]: imu sample rejected: Gap
+[INFO] [1798899947.440063604] [flow_monitor]: flow sample rejected: No Reference
+[WARN] [1798899956.955935164] [flow_monitor]: flow Trusted at 0.40 m/s
+[INFO] [1798899959.090632669] [flow_monitor]: flow sample rejected: No Reference
+[INFO] [1798899962.007634615] [flow_monitor]: imu sample rejected: Gap
+[INFO] [1798899962.029042075] [flow_monitor]: flow sample rejected: No Reference
+[WARN] [1798899968.834076777] [flow_monitor]: flow Suspect at 4.46 m/s
+[INFO] [1798899974.823306057] [flow_monitor]: flow sample rejected: No Reference
+[INFO] [1798899974.827227761] [flow_monitor]: imu sample rejected: Not Advanced
+[WARN] [1798899977.145644202] [flow_monitor]: flow Trusted at 0.21 m/s
+[INFO] [1798899977.791117935] [flow_monitor]: flow sample rejected: Not Advanced
+[INFO] [1798899977.798651487] [flow_monitor]: imu sample rejected: Gap
