@@ -1,0 +1,17 @@
+# GPS loses its fix for 4.5 s, then comes back 30 m away and 10 m higher with its true speed.
+scenario_id: ATK-017
+seed: 1
+gps:
+  - attack: gps_lost
+    onset_s: 20.0
+    onset_jitter_s: 0.0
+    duration_s: 4.5
+  - attack: gps_spoof
+    onset_s: 24.5
+    onset_jitter_s: 0.0
+    duration_s: null
+    offset_m: 30.0
+    up_m: 10.0
+    bearing_deg: 60.0
+    profile:
+      shape: step

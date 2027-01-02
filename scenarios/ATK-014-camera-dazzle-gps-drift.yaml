@@ -1,0 +1,23 @@
+# The lens is dazzled first, so flow is gone when GPS starts to drift at 2 m/s.
+scenario_id: ATK-014
+seed: 1
+gps:
+  attack: gps_spoof
+  onset_s: 32.0
+  onset_jitter_s: 2.0
+  duration_s: null
+  offset_m: 94.0
+  up_m: 0.0
+  bearing_deg: 60.0
+  profile:
+    shape: linear
+    rise_s: 49.5
+    ease_s: 2.5
+camera:
+  attack: camera_dazzle
+  onset_s: 20.0
+  onset_jitter_s: 2.0
+  duration_s: null
+  intensity: 1.0
+  profile:
+    shape: step

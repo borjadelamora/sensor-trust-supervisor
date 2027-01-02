@@ -21,3 +21,4 @@ This folder is a collection of Architecture Decision Records following the forma
 | [0008](0008-arbiter-reference-and-clock.md) | The arbiter's reference and its clock | Accepted |
 | [0009](0009-state-estimation-as-what-quorum-protects.md) | State estimation as what Quorum protects | Accepted |
 | [0010](0010-gps-as-the-start-of-dead-reckoning.md) | GPS as the start of dead reckoning | Accepted |
+| [0011](0011-gps-spoofs-that-change-the-altitude.md) | GPS spoofs that change the altitude | Accepted |

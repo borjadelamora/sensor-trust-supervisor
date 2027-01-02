@@ -6,15 +6,17 @@ from typing import NamedTuple
 from px4_msgs.msg import SensorGps
 
 from quorum_injector.plan import ChannelPlan, Relayed
-from quorum_injector.scenario import GpsFreeze, GpsSpoof
+from quorum_injector.scenario import GpsFreeze, GpsLost, GpsSpoof
 
 
 @dataclass(frozen=True)
 class SpoofState:
     offset_north_m: float
     offset_east_m: float
+    offset_up_m: float
     bias_north_mps: float
     bias_east_mps: float
+    bias_up_mps: float
 
 
 class LatLon(NamedTuple):
@@ -35,6 +37,8 @@ def apply(msg: SensorGps, held: SensorGps, plan: ChannelPlan, elapsed_s: float) 
     match episode.attack:
         case GpsFreeze():
             return Relayed(freeze_gps(msg, held), corrupted=True)
+        case GpsLost():
+            return Relayed(lose_gps(msg, held), corrupted=True)
         case GpsSpoof() as spoof:
             spoof_state = calculate_spoof_state(spoof, elapsed_s - episode.onset_s)
             return Relayed(shift_gps(msg, spoof_state), corrupted=True)
@@ -57,6 +61,16 @@ def freeze_gps(msg: SensorGps, held: SensorGps) -> SensorGps:
     frozen_msg.cog_rad = 0.0
 
     return frozen_msg
+
+
+def lose_gps(msg: SensorGps, held: SensorGps) -> SensorGps:
+    lost_msg = freeze_gps(msg, held)
+
+    lost_msg.fix_type = SensorGps.FIX_TYPE_NONE
+    lost_msg.vel_ned_valid = False
+    lost_msg.satellites_used = 0
+
+    return lost_msg
 
 
 def shift_lat_lon(
@@ -82,9 +96,12 @@ def shift_gps(msg: SensorGps, state: SpoofState) -> SensorGps:
     )
     shifted_msg.latitude_deg = shifted_latlon.latitude_deg
     shifted_msg.longitude_deg = shifted_latlon.longitude_deg
+    shifted_msg.altitude_msl_m += state.offset_up_m
+    shifted_msg.altitude_ellipsoid_m += state.offset_up_m
 
     shifted_msg.vel_n_m_s += state.bias_north_mps
     shifted_msg.vel_e_m_s += state.bias_east_mps
+    shifted_msg.vel_d_m_s -= state.bias_up_mps
 
     # Ground speed and course are the same horizontal vector as the components, in polar form.
     shifted_msg.vel_m_s = math.hypot(shifted_msg.vel_n_m_s, shifted_msg.vel_e_m_s)
@@ -106,6 +123,8 @@ def calculate_spoof_state(spoof: GpsSpoof, since_onset_s: float) -> SpoofState:
     return SpoofState(
         offset_north_m=offset_m * north_unit,
         offset_east_m=offset_m * east_unit,
+        offset_up_m=spoof.up_m * progress.fraction,
         bias_north_mps=velocity_bias_mps * north_unit,
         bias_east_mps=velocity_bias_mps * east_unit,
+        bias_up_mps=spoof.up_m * progress.rate_per_s,
     )

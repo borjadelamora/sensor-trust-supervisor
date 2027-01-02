@@ -1,0 +1,15 @@
+# A false climb of 2 m/s, which covers the 5 m the square is flown at in under 4 s.
+scenario_id: ATK-012
+seed: 1
+gps:
+  attack: gps_spoof
+  onset_s: 20.0
+  onset_jitter_s: 2.0
+  duration_s: null
+  offset_m: 0.0
+  up_m: 94.0
+  bearing_deg: 0.0
+  profile:
+    shape: linear
+    rise_s: 49.5
+    ease_s: 2.5

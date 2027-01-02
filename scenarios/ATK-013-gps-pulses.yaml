@@ -1,0 +1,17 @@
+# The false speed swings between 0 and 4 m/s every 3 s, so it never stays over a limit for 2 s.
+scenario_id: ATK-013
+seed: 1
+gps:
+  attack: gps_spoof
+  onset_s: 20.0
+  onset_jitter_s: 2.0
+  duration_s: null
+  offset_m: 80.0
+  up_m: 0.0
+  bearing_deg: 60.0
+  profile:
+    shape: oscillating
+    rise_s: 42.5
+    ease_s: 2.5
+    amplitude_fraction: 0.024
+    period_s: 3.0

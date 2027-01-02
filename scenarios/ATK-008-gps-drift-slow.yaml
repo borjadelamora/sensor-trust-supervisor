@@ -7,6 +7,7 @@ gps:
   onset_jitter_s: 2.0
   duration_s: null
   offset_m: 14.0
+  up_m: 0.0
   bearing_deg: 60.0
   profile:
     shape: linear

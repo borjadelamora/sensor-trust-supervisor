@@ -1,4 +1,5 @@
 import dataclasses
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,16 +23,26 @@ class GpsFreeze:
 
 
 @dataclass(frozen=True)
+class GpsLost:
+    label: ClassVar[str] = "gps_lost"
+
+
+@dataclass(frozen=True)
 class GpsSpoof:
     label: ClassVar[str] = "gps_spoof"
 
     offset_m: float
+    up_m: float
     bearing_deg: float
     profile: Profile
 
     def __post_init__(self) -> None:
-        if self.offset_m <= 0.0:
-            raise ValueError(f"offset_m is {self.offset_m}, it must be positive")
+        if not self.offset_m >= 0.0:
+            raise ValueError(f"offset_m is {self.offset_m}, it cannot be negative")
+        if not math.isfinite(self.up_m):
+            raise ValueError(f"up_m is {self.up_m}, it must be finite")
+        if self.offset_m == 0.0 and self.up_m == 0.0:
+            raise ValueError("offset_m and up_m are both zero, so the spoof moves nothing")
         if not 0.0 <= self.bearing_deg < FULL_TURN_DEG:
             raise ValueError(f"bearing_deg is {self.bearing_deg}, outside range [0, 360)")
 
@@ -87,7 +98,7 @@ def _check_intensity(intensity: float) -> None:
         raise ValueError(f"intensity is {intensity}, it must be in range (0, 1]")
 
 
-GpsAttack = NoAttack | GpsFreeze | GpsSpoof
+GpsAttack = NoAttack | GpsFreeze | GpsLost | GpsSpoof
 FlowAttack = NoAttack | FlowCorruption
 CameraAttack = NoAttack | CameraBlackout | CameraDazzle | CameraFreeze
 Attack = GpsAttack | FlowAttack | CameraAttack
@@ -98,7 +109,7 @@ TIMING_KEYS = frozenset({"attack", "onset_s", "onset_jitter_s", "duration_s"})
 PROFILE_KEY = "profile"
 SHAPE_KEY = "shape"
 
-_GPS_ATTACKS: dict[str, type[GpsAttack]] = {c.label: c for c in (GpsFreeze, GpsSpoof)}
+_GPS_ATTACKS: dict[str, type[GpsAttack]] = {c.label: c for c in (GpsFreeze, GpsLost, GpsSpoof)}
 _FLOW_ATTACKS: dict[str, type[FlowAttack]] = {c.label: c for c in (FlowCorruption,)}
 _CAMERA_ATTACKS: dict[str, type[CameraAttack]] = {
     c.label: c for c in (CameraBlackout, CameraDazzle, CameraFreeze)

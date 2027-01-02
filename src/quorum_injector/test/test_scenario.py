@@ -23,6 +23,7 @@ FREEZE = {"attack": "gps_freeze", "onset_s": 20.0, "onset_jitter_s": 2.0, "durat
 DRIFT = FREEZE | {
     "attack": "gps_spoof",
     "offset_m": 47.0,
+    "up_m": 5.0,
     "bearing_deg": 60.0,
     "profile": LINEAR,
 }
@@ -38,7 +39,9 @@ BLACKOUT = {
     "profile": {"shape": "step"},
 }
 
-DRIFT_ATTACK = GpsSpoof(offset_m=47.0, bearing_deg=60.0, profile=Linear(rise_s=49.5, ease_s=2.5))
+DRIFT_ATTACK = GpsSpoof(
+    offset_m=47.0, up_m=5.0, bearing_deg=60.0, profile=Linear(rise_s=49.5, ease_s=2.5)
+)
 
 
 def scenario_fields(**channels: dict[str, Any]) -> dict[str, Any]:
@@ -64,7 +67,7 @@ def test_loads_a_valid_scenario(tmp_path):
     ("block", "attack"),
     [
         (DRIFT, DRIFT_ATTACK),
-        (JUMP, GpsSpoof(offset_m=50.0, bearing_deg=60.0, profile=Step())),
+        (JUMP, GpsSpoof(offset_m=50.0, up_m=5.0, bearing_deg=60.0, profile=Step())),
     ],
 )
 def test_loads_the_attack_parameters(tmp_path, block, attack):
@@ -199,6 +202,22 @@ def test_jitter_wider_than_the_onset_is_rejected(tmp_path):
     fields = scenario_fields(gps=FREEZE | {"onset_s": 1.0, "onset_jitter_s": 2.0})
 
     with pytest.raises(ScenarioError, match="wider than"):
+        load_scenario(write_scenario(tmp_path, fields))
+
+
+@pytest.mark.parametrize(
+    ("offset_m", "up_m", "reason"),
+    [
+        (-1.0, 5.0, "cannot be negative"),
+        (float("nan"), 5.0, "cannot be negative"),
+        (47.0, float("nan"), "must be finite"),
+        (0.0, 0.0, "moves nothing"),
+    ],
+)
+def test_a_spoof_without_a_usable_offset_is_rejected(tmp_path, offset_m, up_m, reason):
+    fields = scenario_fields(gps=DRIFT | {"offset_m": offset_m, "up_m": up_m})
+
+    with pytest.raises(ScenarioError, match=reason):
         load_scenario(write_scenario(tmp_path, fields))
 
 

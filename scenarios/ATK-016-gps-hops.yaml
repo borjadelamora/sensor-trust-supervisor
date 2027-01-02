@@ -1,0 +1,49 @@
+# GPS jumps 8 m further every 3 s, up to 40 m, while its speed stays true.
+scenario_id: ATK-016
+seed: 1
+gps:
+  - attack: gps_spoof
+    onset_s: 20.0
+    onset_jitter_s: 0.0
+    duration_s: 3.0
+    offset_m: 8.0
+    up_m: 0.0
+    bearing_deg: 60.0
+    profile:
+      shape: step
+  - attack: gps_spoof
+    onset_s: 23.0
+    onset_jitter_s: 0.0
+    duration_s: 3.0
+    offset_m: 16.0
+    up_m: 0.0
+    bearing_deg: 60.0
+    profile:
+      shape: step
+  - attack: gps_spoof
+    onset_s: 26.0
+    onset_jitter_s: 0.0
+    duration_s: 3.0
+    offset_m: 24.0
+    up_m: 0.0
+    bearing_deg: 60.0
+    profile:
+      shape: step
+  - attack: gps_spoof
+    onset_s: 29.0
+    onset_jitter_s: 0.0
+    duration_s: 3.0
+    offset_m: 32.0
+    up_m: 0.0
+    bearing_deg: 60.0
+    profile:
+      shape: step
+  - attack: gps_spoof
+    onset_s: 32.0
+    onset_jitter_s: 0.0
+    duration_s: null
+    offset_m: 40.0
+    up_m: 0.0
+    bearing_deg: 60.0
+    profile:
+      shape: step

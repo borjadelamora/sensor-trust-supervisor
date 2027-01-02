@@ -5,15 +5,14 @@ from px4_msgs.msg import SensorGps
 from quorum_injector.gps import SpoofState, apply, calculate_spoof_state
 from quorum_injector.plan import ChannelPlan, PlannedEpisode
 from quorum_injector.profile import Linear, Step
-from quorum_injector.scenario import GpsFreeze, GpsSpoof
+from quorum_injector.scenario import GpsFreeze, GpsLost, GpsSpoof
 
 ONSET_S = 20.0
 BEARING_DEG = 60.0
 OFFSET_M = 47.0
-DRIFT = GpsSpoof(
-    offset_m=OFFSET_M, bearing_deg=BEARING_DEG, profile=Linear(rise_s=49.5, ease_s=2.5)
-)
-JUMP = GpsSpoof(offset_m=50.0, bearing_deg=BEARING_DEG, profile=Step())
+RISE = Linear(rise_s=49.5, ease_s=2.5)
+DRIFT = GpsSpoof(offset_m=OFFSET_M, up_m=OFFSET_M, bearing_deg=BEARING_DEG, profile=RISE)
+JUMP = GpsSpoof(offset_m=50.0, up_m=0.0, bearing_deg=BEARING_DEG, profile=Step())
 
 
 def make_plan(attack) -> ChannelPlan:
@@ -67,6 +66,12 @@ def test_freeze_holds_the_fix():
     assert relayed.msg.cog_rad == 0.0
 
 
+def test_a_lost_fix_has_no_valid_velocity():
+    msg = make_fix()
+    msg.vel_ned_valid = True
+    assert not apply(msg, make_fix(), make_plan(GpsLost()), ONSET_S).msg.vel_ned_valid
+
+
 # The profile owns the shape, so what is left to check here is that the offset it reports is
 # what the fix actually moves by.
 @pytest.mark.parametrize("since_onset_s", [2.5, 5.0, 12.0])
@@ -86,7 +91,7 @@ def test_the_offset_follows_the_profile(since_onset_s):
     [(0.0, 100.0, 0.0), (90.0, 0.0, 100.0), (BEARING_DEG, 50.0, 86.603)],
 )
 def test_bearing_resolves_into_north_and_east(bearing_deg, north_m, east_m):
-    spoof = GpsSpoof(offset_m=100.0, bearing_deg=bearing_deg, profile=Step())
+    spoof = GpsSpoof(offset_m=100.0, up_m=0.0, bearing_deg=bearing_deg, profile=Step())
 
     state = calculate_spoof_state(spoof, 0.0)
 
@@ -104,6 +109,8 @@ def test_drift_biases_the_velocity_coherently():
     assert fix.vel_e_m_s == pytest.approx(math.sin(math.radians(BEARING_DEG)), abs=1e-4)
     assert fix.vel_m_s == pytest.approx(math.hypot(fix.vel_n_m_s, fix.vel_e_m_s))
     assert fix.cog_rad == pytest.approx(math.atan2(fix.vel_e_m_s, fix.vel_n_m_s))
+    assert fix.vel_d_m_s == pytest.approx(-1.0, abs=1e-4)
+    assert fix.altitude_msl_m == fix.altitude_ellipsoid_m == pytest.approx(10.75)
 
 
 # The derivative of a step is zero either side, so the velocity comes through untouched.
